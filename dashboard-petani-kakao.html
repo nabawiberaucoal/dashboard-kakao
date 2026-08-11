@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard Petani Kakao — Plant Preservation 2024–2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#060d17;--card:#0b1622;--border:#0e2540;
+    --cyan:#22d3ee;--green:#4ade80;--amber:#fbbf24;
+    --red:#f87171;--purple:#a78bfa;--blue:#60a5fa;
+    --orange:#fb923c;--text:#e2e8f0;--muted:#64748b;--sub:#94a3b8;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Inter,sans-serif;min-height:100vh}
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#071020,#0c2140,#071020);
+    border-bottom:1px solid var(--border);padding:20px 28px;display:flex;align-items:center;gap:14px}
+  .header-icon{font-size:32px}
+  .header-title{font-size:20px;font-weight:800;color:#f0f9ff;margin-top:2px}
+  .header-sub{font-size:10px;color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-weight:700}
+  .header-meta{font-size:11px;color:var(--muted);margin-top:3px}
+  .header-right{margin-left:auto;text-align:right;font-size:11px;color:var(--sub)}
+  /* TABS */
+  .tabs{display:flex;border-bottom:1px solid var(--border);background:#08111e;padding-left:28px;overflow-x:auto}
+  .tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);
+    padding:12px 18px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;transition:all .2s}
+  .tab.active{border-bottom-color:var(--cyan);color:var(--cyan)}
+  .tab:hover{color:var(--text)}
+  /* MAIN */
+  .main{padding:20px 28px}
+  .pane{display:none}.pane.active{display:block}
+  /* KPI ROW */
+  .kpi-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .kpi{background:var(--card);border-radius:12px;padding:16px 18px;flex:1;min-width:120px;border:1px solid var(--border)}
+  .kpi-label{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .kpi-val{font-size:26px;font-weight:800;font-family:monospace;letter-spacing:-1px}
+  .kpi-sub{color:var(--muted);font-size:10px;margin-top:4px}
+  /* GRID */
+  .grid2{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  .grid-pic{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-bottom:20px}
+  /* CARD */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:14px}
+  .card-title{color:var(--cyan);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+  /* ALERT */
+  .alert-row{display:flex;gap:10px;margin-bottom:20px}
+  .alert{border-radius:10px;padding:10px 16px;font-size:12px;flex:1}
+  .alert-red{background:#7f1d1d22;border:1px solid var(--red);color:#fca5a5}
+  .alert-green{background:#14532d22;border:1px solid var(--green);color:#86efac}
+  .alert-amber{background:#78350f22;border:1px solid var(--amber);color:#fde68a}
+  /* TABLE */
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  thead tr{background:#07111f;border-bottom:1px solid var(--border)}
+  th{padding:10px 12px;text-align:left;color:var(--muted);font-weight:600;text-transform:uppercase;
+    letter-spacing:.5px;font-size:10px;white-space:nowrap;cursor:pointer;user-select:none}
+  th:hover{color:var(--text)}
+  th.sorted{color:var(--cyan)}
+  td{padding:8px 12px;border-bottom:1px solid #0e254028;white-space:nowrap}
+  tr:nth-child(even) td{background:#0810181a}
+  /* FILTER BAR */
+  .filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  input[type=text]{background:var(--card);border:1px solid var(--border);border-radius:8px;
+    padding:7px 13px;color:var(--text);font-size:12px;outline:none;width:210px}
+  select{background:var(--card);border:1px solid var(--border);border-radius:8px;
+    padding:7px 11px;color:var(--text);font-size:12px;outline:none;cursor:pointer}
+  /* BADGE */
+  .badge{display:inline-block;border-radius:6px;padding:2px 9px;font-size:11px;font-weight:700;border-width:1px;border-style:solid}
+  /* PIC CARD */
+  .pic-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;border-left:3px solid var(--cyan)}
+  .pic-card.top1{border-left-color:var(--green)}
+  .pic-card.top2{border-left-color:#60a5fa}
+  .pic-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .pic-mini-box{background:#06101e;border-radius:8px;padding:8px 10px}
+  .pic-mini-lbl{color:var(--muted);font-size:10px}
+  .pic-mini-val{font-weight:700;font-size:15px;font-family:monospace}
+  .pic-mini-sub{color:var(--muted);font-size:10px}
+  .progress-bar{height:5px;background:var(--border);border-radius:3px;margin-top:8px}
+  .progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--green))}
+  /* HIGHLIGHT CARD */
+  .hi-card{background:#06101e;border-radius:12px;padding:16px;border:1px solid var(--border)}
+  .hi-card-title{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .hi-card-val{font-size:24px;font-weight:800;font-family:monospace;margin:6px 0}
+  .hi-card-note{font-size:11px;color:var(--muted)}
+  /* REC CARDS */
+  .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rec-card{background:#06101e;border-radius:10px;padding:12px 14px}
+  .rec-title{font-weight:700;margin-bottom:6px}
+  .rec-body{color:var(--sub);font-size:12px;line-height:1.6}
+  /* CHART CONTAINERS */
+  .chart-wrap{position:relative;height:220px}
+  /* FOOTER */
+  .footer{margin-top:20px;border-top:1px solid var(--border);padding-top:14px;
+    display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+  /* RANK LIST */
+  .rank-item{display:flex;justify-content:space-between;align-items:center;
+    padding:7px 0;border-bottom:1px solid #0e254040}
+  .rank-item:last-child{border-bottom:none}
+  .rank-no{color:var(--muted);font-size:11px;margin-right:6px}
+  .rank-name{color:var(--text);font-weight:500;font-size:12px}
+  .rank-sub{color:var(--muted);font-size:10px;margin-left:6px}
+  .rank-val{font-weight:700;font-family:monospace;font-size:12px}
+  @media(max-width:768px){
+    .grid2,.grid3,.grid4{grid-template-columns:1fr}
+    .kpi-row{flex-wrap:wrap}
+    .kpi{min-width:calc(50% - 10px)}
+    .main{padding:14px}
+    .rec-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-icon">🌱</div>
+  <div>
+    <div class="header-sub">Plant Preservation Program · Kalimantan Timur</div>
+    <div class="header-title">Dashboard Monitoring Petani Kakao 2024–2025</div>
+    <div class="header-meta">1.208 Petani · 27 PIC · 114 Kampung · Total Lahan 1.057 Ha</div>
+  </div>
+  <div class="header-right">
+    <div style="color:var(--muted);font-size:10px">Update</div>
+    <div style="font-weight:600">Juli 2026 · Kaltim</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(0)">📊 Overview</button>
+  <button class="tab" onclick="switchTab(1)">🧑‍🌾 Per PIC</button>
+  <button class="tab" onclick="switchTab(2)">🏘️ Per Kampung</button>
+  <button class="tab" onclick="switchTab(3)">📋 Daftar Petani</button>
+  <button class="tab" onclick="switchTab(4)">📈 Analisis Kritis</button>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════ TAB 0: OVERVIEW ══════════════════════ -->
+<div class="pane active" id="pane-0">
+
+  <div class="kpi-row">
+    <div class="kpi" style="border-color:#22d3ee25">
+      <div class="kpi-label">🧑‍🌾 Total Petani</div>
+      <div class="kpi-val" style="color:var(--cyan)">1.208</div>
+      <div class="kpi-sub">seluruh program</div>
+    </div>
+    <div class="kpi" style="border-color:#a78bfa25">
+      <div class="kpi-label">🏞️ Total Lahan</div>
+      <div class="kpi-val" style="color:var(--purple)">1.057 Ha</div>
+      <div class="kpi-sub">terdata</div>
+    </div>
+    <div class="kpi" style="border-color:#60a5fa25">
+      <div class="kpi-label">🌿 Tanam 2024</div>
+      <div class="kpi-val" style="color:var(--blue)">122.380</div>
+      <div class="kpi-sub">batang kakao</div>
+    </div>
+    <div class="kpi" style="border-color:#4ade8025">
+      <div class="kpi-label">🌳 Tanam 2025</div>
+      <div class="kpi-val" style="color:var(--green)">363.963</div>
+      <div class="kpi-sub">▲ 197% vs 2024</div>
+    </div>
+    <div class="kpi" style="border-color:#fbbf2425">
+      <div class="kpi-label">📊 Total Kumulatif</div>
+      <div class="kpi-val" style="color:var(--amber)">486.343</div>
+      <div class="kpi-sub">2024 + 2025</div>
+    </div>
+  </div>
+
+  <div class="grid4">
+    <div class="hi-card" style="border-color:#fbbf2430;border-left:3px solid var(--amber)">
+      <div class="hi-card-title">Hanya Tanam 2024</div>
+      <div class="hi-card-val" style="color:var(--amber)">124</div>
+      <div class="hi-card-note">Perlu follow-up 2025</div>
+    </div>
+    <div class="hi-card" style="border-color:#4ade8030;border-left:3px solid var(--green)">
+      <div class="hi-card-title">Tanam Keduanya</div>
+      <div class="hi-card-val" style="color:var(--green)">162</div>
+      <div class="hi-card-note">Konsisten 2 tahun</div>
+    </div>
+    <div class="hi-card" style="border-color:#22d3ee30;border-left:3px solid var(--cyan)">
+      <div class="hi-card-title">Baru Masuk 2025</div>
+      <div class="hi-card-val" style="color:var(--cyan)">634</div>
+      <div class="hi-card-note">Petani baru program</div>
+    </div>
+    <div class="hi-card" style="border-color:#f8717130;border-left:3px solid var(--red)">
+      <div class="hi-card-title">Tidak Ada Tanam</div>
+      <div class="hi-card-val" style="color:var(--red)">288</div>
+      <div class="hi-card-note">Butuh intervensi segera</div>
+    </div>
+  </div>
+
+  <div class="alert-row">
+    <div class="alert alert-red">🚨 <strong>288 petani nol tanam</strong> — dominan di PIC Jaliman (dropout 2025) dan kelompok baru tanpa realisasi. Kunjungan lapangan diprioritaskan dalam 30 hari.</div>
+    <div class="alert alert-green">🏆 <strong>PIC Hendra & Jazhari</strong> mendominasi 2025 dengan 99k + 81k batang. Model pendampingan mereka perlu direplikasi ke PIC dengan performa rendah.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Realisasi Tanam per PIC — 2024 vs 2025 (batang)</div>
+      <div class="chart-wrap"><canvas id="chartPIC"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Distribusi Petani per Tahun Aktif</div>
+      <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Volume Tanam — Top 12 Kampung (2024 + 2025)</div>
+    <div style="position:relative;height:200px"><canvas id="chartKampung"></canvas></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ TAB 1: PER PIC ══════════════════════ -->
+<div class="pane" id="pane-1">
+  <div class="filter-bar">
+    <select id="sortPIC" onchange="renderPICCards()">
+      <option value="total">Urutkan: Total Tanam</option>
+      <option value="petani">Urutkan: Jml Petani</option>
+      <option value="growth">Urutkan: Growth %</option>
+      <option value="lahan">Urutkan: Lahan</option>
+    </select>
+    <span style="color:var(--muted);font-size:12px" id="pic-count"></span>
+  </div>
+  <div class="grid-pic" id="pic-cards"></div>
+  <div class="card">
+    <div class="card-title">Perbandingan Lahan vs Tanam per PIC</div>
+    <div style="position:relative;height:220px"><canvas id="chartPICBar2"></canvas></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ TAB 2: PER KAMPUNG ══════════════════════ -->
+<div class="pane" id="pane-2">
+  <div class="filter-bar">
+    <select id="kampungSort" onchange="renderKampungTable()">
+      <option value="petani">Urutkan: Petani</option>
+      <option value="tanam24">Urutkan: Tanam 2024</option>
+      <option value="tanam25">Urutkan: Tanam 2025</option>
+      <option value="lahan">Urutkan: Lahan</option>
+    </select>
+    <input type="text" id="kampungSearch" placeholder="🔍 Cari kampung..." oninput="renderKampungTable()"/>
+    <span style="color:var(--muted);font-size:12px" id="kamp-count"></span>
+  </div>
+  <div class="card">
+    <div class="card-title">Top 15 Kampung — Volume Tanam</div>
+    <div style="position:relative;height:220px"><canvas id="chartKampung2"></canvas></div>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap">
+      <table id="kampungTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th onclick="sortKampungBy('kampung')">Kampung</th>
+            <th onclick="sortKampungBy('petani')" class="sorted">Petani ▼</th>
+            <th onclick="sortKampungBy('lahan')">Lahan (Ha)</th>
+            <th onclick="sortKampungBy('tanam24')">Tanam 2024</th>
+            <th onclick="sortKampungBy('tanam25')">Tanam 2025</th>
+            <th>Growth</th>
+            <th>Rata 2024/Ptni</th>
+            <th>Rata 2025/Ptni</th>
+          </tr>
+        </thead>
+        <tbody id="kampungBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ TAB 3: DAFTAR PETANI ══════════════════════ -->
+<div class="pane" id="pane-3">
+  <div class="filter-bar">
+    <input type="text" id="petaniSearch" placeholder="🔍 Nama / kampung..." oninput="filterPetani()"/>
+    <select id="filterPIC" onchange="filterPetani()"><option>Semua PIC</option></select>
+    <select id="filterKampung" onchange="filterPetani()"><option>Semua Kampung</option></select>
+    <select id="filterTahun" onchange="filterPetani()">
+      <option>Semua Tahun</option><option>Hanya 2024</option><option>Hanya 2025</option><option>Keduanya</option>
+    </select>
+    <select id="filterGrade" onchange="filterPetani()">
+      <option>Semua Grade</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+    </select>
+    <span style="color:var(--muted);font-size:12px" id="petani-count"></span>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortPetaniBy('no')">No</th>
+            <th onclick="sortPetaniBy('pic')">PIC</th>
+            <th onclick="sortPetaniBy('nama')">Nama Petani</th>
+            <th onclick="sortPetaniBy('kampung')">Kampung</th>
+            <th onclick="sortPetaniBy('luas')">Ha</th>
+            <th onclick="sortPetaniBy('ph')">pH</th>
+            <th onclick="sortPetaniBy('tanam24')">Tanam 2024</th>
+            <th onclick="sortPetaniBy('tanam25')">Tanam 2025</th>
+            <th onclick="sortPetaniBy('growth')">Growth</th>
+            <th onclick="sortPetaniBy('dolomit24')">Dolomit</th>
+            <th onclick="sortPetaniBy('kompos24')">Kompos</th>
+            <th onclick="sortPetaniBy('grade')">Grade</th>
+          </tr>
+        </thead>
+        <tbody id="petaniBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ TAB 4: ANALISIS KRITIS ══════════════════════ -->
+<div class="pane" id="pane-4">
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">🏆 Top 8 Petani — Growth Tertinggi YoY</div>
+      <div id="topGrowers"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--red)">🚨 Distribusi Status Petani</div>
+      <div style="position:relative;height:180px;margin-bottom:12px"><canvas id="chartStatus"></canvas></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px">
+        <div style="color:var(--amber)">⚠️ Hanya 2024 → <strong style="color:var(--amber)">dropout risiko</strong></div>
+        <div style="color:var(--green)">✅ Keduanya → <strong style="color:var(--green)">petani loyal</strong></div>
+        <div style="color:var(--cyan)">🆕 Baru 2025 → <strong style="color:var(--cyan)">ekspansi program</strong></div>
+        <div style="color:var(--red)">❌ Nol tanam → <strong style="color:var(--red)">intervensi darurat</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">PIC Paling Produktif 2025</div>
+      <div id="rankProd25"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--cyan)">PIC Terbanyak Petani</div>
+      <div id="rankPetani"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--purple)">PIC Lahan Terluas</div>
+      <div id="rankLahan"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Ringkasan Eksekutif — Rekomendasi Prioritas</div>
+    <div class="rec-grid">
+      <div class="rec-card" style="border-left:3px solid var(--red)">
+        <div class="rec-title" style="color:var(--red)">🔴 Intervensi Darurat (30 hari)</div>
+        <div class="rec-body">288 petani nol tanam — fokus pada PIC Jaliman (25 aktif 2024 → 2 saja 2025, dropout 92%) dan kelompok Meraang yang mengalami penurunan drastis. Verifikasi kondisi fisik lahan sebelum close monitoring period.</div>
+      </div>
+      <div class="rec-card" style="border-left:3px solid var(--amber)">
+        <div class="rec-title" style="color:var(--amber)">🟡 Risk: Dropout Masif 2025</div>
+        <div class="rec-body">124 petani aktif 2024 tidak muncul di 2025. PIC Jazz paling parah: 42 aktif 2024 → 15 saja di 2025 (dropout 64%). Lakukan re-engagement call dalam 14 hari dan konfirmasi status bibit serta ketersediaan lahan.</div>
+      </div>
+      <div class="rec-card" style="border-left:3px solid var(--green)">
+        <div class="rec-title" style="color:var(--green)">🟢 Scale Up: Replikasi Model Sukses</div>
+        <div class="rec-body">Hendra (99k btg 2025, +357% YoY) & Jazhari (81k btg, entry baru) terbukti efektif dalam ekspansi area baru (Seramut, Sambaliung, Gunung Tabur). Dokumentasi SOP dan pola distribusi mereka untuk training PIC lain.</div>
+      </div>
+      <div class="rec-card" style="border-left:3px solid var(--blue)">
+        <div class="rec-title" style="color:var(--blue)">🔵 Data Gap: GAP & Compliance</div>
+        <div class="rec-body">pH tanah hanya tercatat untuk &lt;15% petani. Data dolomit/kompos 2025 mayoritas kosong. Ini critical gap untuk pelaporan GAP, CSR compliance, dan carbon credit calculation. Wajibkan formulir lapangan terstandardisasi mulai siklus berikutnya.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>Plant Preservation Dashboard · 1.208 petani · 27 PIC · 114 Kampung · Juli 2026</span>
+  <span>Scoring: Tanam'24 (40pt) + Tanam'25 (30pt) + Input Pupuk (20pt) + pH (10pt)</span>
+</div>
+</div><!-- /main -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const PIC_STATS=[
+  {pic:"Fathul",petani:269,lahan:204.2,tanam24:38398,tanam25:62746,aktif24:91,aktif25:162},
+  {pic:"Hendra",petani:332,lahan:319.2,tanam24:21653,tanam25:99065,aktif24:56,aktif25:253},
+  {pic:"Jazhari",petani:238,lahan:227.5,tanam24:0,tanam25:81294,aktif24:0,aktif25:170},
+  {pic:"Jazz",petani:58,lahan:36.8,tanam24:13319,tanam25:3200,aktif24:42,aktif25:15},
+  {pic:"Wiwin Kurnia",petani:69,lahan:64.4,tanam24:0,tanam25:27058,aktif24:0,aktif25:56},
+  {pic:"Irfan",petani:44,lahan:49.4,tanam24:0,tanam25:39873,aktif24:0,aktif25:43},
+  {pic:"Deswara",petani:56,lahan:34.4,tanam24:6040,tanam25:11340,aktif24:19,aktif25:32},
+  {pic:"Tiwi",petani:43,lahan:42.0,tanam24:21833,tanam25:4305,aktif24:35,aktif25:11},
+  {pic:"Suhardi",petani:24,lahan:18.7,tanam24:0,tanam25:13964,aktif24:0,aktif25:23},
+  {pic:"Paulus",petani:17,lahan:18.0,tanam24:0,tanam25:14541,aktif24:0,aktif25:17},
+  {pic:"Jaliman",petani:28,lahan:31.0,tanam24:12173,tanam25:510,aktif24:25,aktif25:2},
+  {pic:"Masyuri",petani:6,lahan:0,tanam24:3067,tanam25:3454,aktif24:4,aktif25:2},
+  {pic:"Syahnaz",petani:1,lahan:1.0,tanam24:1060,tanam25:63,aktif24:1,aktif25:1},
+  {pic:"Adit",petani:7,lahan:5.0,tanam24:2467,tanam25:0,aktif24:6,aktif25:0},
+  {pic:"Marlyn",petani:2,lahan:2.0,tanam24:1150,tanam25:0,aktif24:2,aktif25:0},
+  {pic:"Puput",petani:2,lahan:1.5,tanam24:370,tanam25:30,aktif24:2,aktif25:1},
+  {pic:"Issaef",petani:7,lahan:0,tanam24:0,tanam25:2220,aktif24:0,aktif25:7},
+  {pic:"Sumarlin",petani:1,lahan:1.2,tanam24:0,tanam25:300,aktif24:0,aktif25:1},
+  {pic:"Enggar",petani:2,lahan:0,tanam24:200,tanam25:0,aktif24:2,aktif25:0},
+  {pic:"Amin",petani:1,lahan:1.0,tanam24:650,tanam25:0,aktif24:1,aktif25:0},
+];
+
+const KAMPUNG_DATA=[
+  {kampung:"Suaran",petani:131,lahan:82.8,tanam24:18705,tanam25:22671},
+  {kampung:"Merasa",petani:93,lahan:85.3,tanam24:5560,tanam25:27695},
+  {kampung:"Long Lanuk",petani:88,lahan:64.7,tanam24:18633,tanam25:18946},
+  {kampung:"Nyapa Indah",petani:79,lahan:38.3,tanam24:7477,tanam25:12630},
+  {kampung:"Seramut/Sambaliung",petani:59,lahan:70.7,tanam24:0,tanam25:19286},
+  {kampung:"Samburakat",petani:38,lahan:36.5,tanam24:11463,tanam25:3668},
+  {kampung:"Tumbit Dayak",petani:35,lahan:28.6,tanam24:2070,tanam25:14217},
+  {kampung:"Birang",petani:33,lahan:28.0,tanam24:0,tanam25:13385},
+  {kampung:"Sukan Tengah",petani:31,lahan:23.0,tanam24:6580,tanam25:5990},
+  {kampung:"Teluk Bayur",petani:29,lahan:28.6,tanam24:1520,tanam25:11600},
+  {kampung:"Tasuk",petani:28,lahan:24.9,tanam24:1110,tanam25:12112},
+  {kampung:"Rantau Panjang",petani:25,lahan:16.1,tanam24:2540,tanam25:5190},
+  {kampung:"Gurimbang",petani:24,lahan:17.0,tanam24:2600,tanam25:7557},
+  {kampung:"Maluang",petani:23,lahan:21.0,tanam24:300,tanam25:9705},
+  {kampung:"Meraang",petani:20,lahan:19.9,tanam24:8360,tanam25:840},
+  {kampung:"Sungai Enau",petani:19,lahan:10.8,tanam24:4820,tanam25:2630},
+  {kampung:"KM 12 Gunung Tabur",petani:17,lahan:16.5,tanam24:0,tanam25:8730},
+  {kampung:"Bena Baru",petani:16,lahan:10.0,tanam24:2718,tanam25:2985},
+  {kampung:"Pegat Bukur",petani:16,lahan:14.7,tanam24:820,tanam25:5300},
+  {kampung:"Kp.Birang",petani:16,lahan:11.5,tanam24:5965,tanam25:1750},
+  {kampung:"Sambakungan",petani:12,lahan:7.5,tanam24:4122,tanam25:600},
+  {kampung:"Satta",petani:11,lahan:11.0,tanam24:2819,tanam25:0},
+  {kampung:"Inaran",petani:10,lahan:8.0,tanam24:1830,tanam25:400},
+  {kampung:"Paribao/Gunung Tabur",petani:9,lahan:8.5,tanam24:0,tanam25:5860},
+  {kampung:"KM 18 Gunung Tabur",petani:9,lahan:12.5,tanam24:0,tanam25:8540},
+  {kampung:"Batu-Batu",petani:7,lahan:5.0,tanam24:1290,tanam25:300},
+  {kampung:"Maluang/Paribao",petani:7,lahan:9.5,tanam24:0,tanam25:5100},
+  {kampung:"Tumbit Melayu",petani:7,lahan:7.5,tanam24:0,tanam25:4990},
+  {kampung:"Bebanir Bangun",petani:6,lahan:2.5,tanam24:0,tanam25:1309},
+  {kampung:"KAT Birang",petani:6,lahan:8.0,tanam24:0,tanam25:2370},
+];
+
+const PETANI_DATA=[
+  {no:9,pic:"Jaliman",nama:"Darmansyah",kampung:"Satta",luas:1,ph:null,tanam24:234,tanam25:null,dolomit24:null,kompos24:null},
+  {no:11,pic:"Fathul",nama:"Prihadi",kampung:"Sukan Tengah",luas:0.75,ph:null,tanam24:580,tanam25:45,dolomit24:50,kompos24:2900},
+  {no:13,pic:"Fathul",nama:"Dominikus Ambuk",kampung:"Suaran",luas:0.5,ph:null,tanam24:350,tanam25:130,dolomit24:50,kompos24:1980},
+  {no:14,pic:"Fathul",nama:"Syahroni",kampung:"Suaran",luas:1,ph:null,tanam24:450,tanam25:null,dolomit24:50,kompos24:2000},
+  {no:15,pic:"Fathul",nama:"Kosmas Hasan",kampung:"Suaran",luas:0.5,ph:null,tanam24:300,tanam25:20,dolomit24:50,kompos24:1500},
+  {no:16,pic:"Fathul",nama:"Saverinus Jebaru",kampung:"Suaran",luas:0.5,ph:null,tanam24:275,tanam25:50,dolomit24:50,kompos24:1000},
+  {no:17,pic:"Fathul",nama:"PT ABL",kampung:"Tanjung Batu",luas:2,ph:null,tanam24:1365,tanam25:4546,dolomit24:null,kompos24:17000},
+  {no:18,pic:"Fathul",nama:"Yakobus",kampung:"Suaran",luas:1,ph:null,tanam24:500,tanam25:545,dolomit24:50,kompos24:3125},
+  {no:19,pic:"Fathul",nama:"Aloysius Ngambut",kampung:"Suaran",luas:0.5,ph:null,tanam24:450,tanam25:1040,dolomit24:75,kompos24:1750},
+  {no:20,pic:"Fathul",nama:"Karolus Samin",kampung:"Suaran",luas:0.5,ph:null,tanam24:370,tanam25:null,dolomit24:50,kompos24:1850},
+  {no:21,pic:"Fathul",nama:"Yohanis Cipo",kampung:"Suaran",luas:0.25,ph:null,tanam24:85,tanam25:10,dolomit24:25,kompos24:425},
+  {no:22,pic:"Fathul",nama:"Anselinus Ardu",kampung:"Suaran",luas:1,ph:null,tanam24:420,tanam25:250,dolomit24:50,kompos24:2050},
+  {no:23,pic:"Fathul",nama:"Paskalis Penalun",kampung:"Suaran",luas:0.5,ph:null,tanam24:170,tanam25:220,dolomit24:25,kompos24:850},
+  {no:24,pic:"Hendra",nama:"Mansyah",kampung:"Labanan Makarti",luas:1.5,ph:null,tanam24:1050,tanam25:null,dolomit24:50,kompos24:3000},
+  {no:25,pic:"Fathul",nama:"Matal",kampung:"Teluk Bayur",luas:1,ph:null,tanam24:450,tanam25:500,dolomit24:50,kompos24:2000},
+  {no:26,pic:"Fathul",nama:"Ahmad Junaidi",kampung:"Sambakungan",luas:1,ph:null,tanam24:393,tanam25:null,dolomit24:50,kompos24:2500},
+  {no:27,pic:"Fathul",nama:"Haerudin",kampung:"Samburakat",luas:2,ph:null,tanam24:1100,tanam25:null,dolomit24:null,kompos24:0},
+  {no:30,pic:"Hendra",nama:"Sofera",kampung:"Bena Baru",luas:1,ph:null,tanam24:228,tanam25:180,dolomit24:null,kompos24:1140},
+  {no:31,pic:"Hendra",nama:"Wempi",kampung:"Bena Baru",luas:1,ph:null,tanam24:430,tanam25:null,dolomit24:null,kompos24:2160},
+  {no:36,pic:"Fathul",nama:"Saverinus Burhan",kampung:"Suaran",luas:0.5,ph:5.4,tanam24:475,tanam25:35,dolomit24:50,kompos24:2150},
+  {no:37,pic:"Marlyn",nama:"Hartono",kampung:"Inaran",luas:1,ph:5.7,tanam24:400,tanam25:null,dolomit24:50,kompos24:1750},
+  {no:38,pic:"Marlyn",nama:"Helen",kampung:"Inaran",luas:1,ph:5.1,tanam24:750,tanam25:null,dolomit24:50,kompos24:3000},
+  {no:39,pic:"Jaliman",nama:"Hamka",kampung:"Samburakat",luas:2,ph:4.5,tanam24:1157,tanam25:null,dolomit24:50,kompos24:4250},
+  {no:41,pic:"Fathul",nama:"Akhmad Multazam",kampung:"Sukan Tengah",luas:1,ph:6,tanam24:500,tanam25:null,dolomit24:50,kompos24:2500},
+  {no:42,pic:"Hendra",nama:"BUMK Labanan Makarti",kampung:"BUMK Labanan",luas:1,ph:5.3,tanam24:1375,tanam25:null,dolomit24:null,kompos24:7500},
+  {no:43,pic:"Jaliman",nama:"Rasli",kampung:"Batu-Batu",luas:1,ph:5.5,tanam24:590,tanam25:300,dolomit24:50,kompos24:2850},
+  {no:46,pic:"Fathul",nama:"Rahni",kampung:"Sukan Tengah",luas:2,ph:null,tanam24:1150,tanam25:100,dolomit24:100,kompos24:3750},
+  {no:47,pic:"Fathul",nama:"Lalu Mustafa Supiandi",kampung:"Sukan Tengah",luas:1,ph:null,tanam24:650,tanam25:700,dolomit24:100,kompos24:6000},
+  {no:48,pic:"Fathul",nama:"Husen",kampung:"Sukan Tengah",luas:1,ph:null,tanam24:630,tanam25:300,dolomit24:50,kompos24:5860},
+  {no:49,pic:"Fathul",nama:"Nurdin",kampung:"Sukan Tengah",luas:1,ph:null,tanam24:350,tanam25:400,dolomit24:50,kompos24:3870},
+  {no:53,pic:"Puput",nama:"Jamal",kampung:"Pegat Bukur",luas:1,ph:5.5,tanam24:270,tanam25:30,dolomit24:50,kompos24:1600},
+  {no:57,pic:"Jaliman",nama:"Muhammad Sam",kampung:"Samburakat",luas:1.5,ph:null,tanam24:980,tanam25:null,dolomit24:50,kompos24:3600},
+  {no:62,pic:"Syahnaz",nama:"Caridi",kampung:"Tasuk",luas:1,ph:null,tanam24:1060,tanam25:63,dolomit24:50,kompos24:4980},
+  {no:71,pic:"Jaliman",nama:"Wahono",kampung:"Samburakat",luas:4,ph:null,tanam24:2000,tanam25:null,dolomit24:100,kompos24:5000},
+  {no:79,pic:"Hendra",nama:"Merang",kampung:"Merasa",luas:2,ph:null,tanam24:1507,tanam25:2050,dolomit24:50,kompos24:5500},
+  {no:81,pic:"Fathul",nama:"Achmad Effendy",kampung:"Suaran",luas:1.5,ph:null,tanam24:900,tanam25:330,dolomit24:50,kompos24:4200},
+  {no:84,pic:"Hendra",nama:"Isak",kampung:"Merasa",luas:1,ph:null,tanam24:600,tanam25:200,dolomit24:50,kompos24:2100},
+  {no:107,pic:"Fathul",nama:"Agustinus Sudirman",kampung:"Suaran",luas:1,ph:null,tanam24:735,tanam25:270,dolomit24:50,kompos24:3750},
+  {no:118,pic:"Fathul",nama:"Heribertus",kampung:"Suaran",luas:0.5,ph:null,tanam24:150,tanam25:760,dolomit24:25,kompos24:750},
+  {no:146,pic:"Hendra",nama:"Simson",kampung:"Long Lanuk",luas:0.5,ph:null,tanam24:160,tanam25:510,dolomit24:25,kompos24:1000},
+  {no:147,pic:"Hendra",nama:"Naftalie",kampung:"Long Lanuk",luas:1,ph:null,tanam24:530,tanam25:350,dolomit24:50,kompos24:2500},
+  {no:149,pic:"Hendra",nama:"Asha",kampung:"Long Lanuk",luas:0.5,ph:null,tanam24:220,tanam25:1300,dolomit24:25,kompos24:1500},
+  {no:156,pic:"Hendra",nama:"Joko Iswanto",kampung:"Tumbit Dayak",luas:2,ph:null,tanam24:1520,tanam25:800,dolomit24:null,kompos24:3600},
+  {no:159,pic:"Fathul",nama:"Asis",kampung:"Sambakungan",luas:1,ph:null,tanam24:500,tanam25:600,dolomit24:50,kompos24:2500},
+  {no:166,pic:"Fathul",nama:"Mariono",kampung:"Teluk Bayur",luas:1,ph:null,tanam24:290,tanam25:1200,dolomit24:50,kompos24:2500},
+  {no:171,pic:"Fathul",nama:"Norman",kampung:"Gurimbang",luas:1,ph:null,tanam24:800,tanam25:380,dolomit24:50,kompos24:3000},
+  {no:179,pic:"Hendra",nama:"Daniel Ding",kampung:"Long Lanuk",luas:0.5,ph:null,tanam24:340,tanam25:620,dolomit24:null,kompos24:750},
+  {no:188,pic:"Fathul",nama:"Prihadi Maluang",kampung:"Maluang",luas:1,ph:null,tanam24:300,tanam25:530,dolomit24:50,kompos24:1500},
+  {no:190,pic:"Hendra",nama:"Heru Windiyatno",kampung:"Teluk Bayur",luas:1,ph:null,tanam24:380,tanam25:1500,dolomit24:50,kompos24:2500},
+  {no:197,pic:"Fathul",nama:"Taufik",kampung:"Suaran",luas:1,ph:null,tanam24:400,tanam25:550,dolomit24:50,kompos24:4400},
+  {no:290,pic:"Tiwi",nama:"Kamarudin",kampung:"Kp.Birang",luas:0.8,ph:null,tanam24:665,tanam25:250,dolomit24:null,kompos24:null},
+  {no:293,pic:"Tiwi",nama:"Aliansyah",kampung:"Long Lanuk",luas:1.9,ph:null,tanam24:950,tanam25:1300,dolomit24:null,kompos24:null},
+  {no:305,pic:"Tiwi",nama:"Petrus Dul Hung",kampung:"Long Lanuk",luas:2,ph:null,tanam24:2655,tanam25:1080,dolomit24:null,kompos24:null},
+  {no:402,pic:"Hendra",nama:"Robertus Diang",kampung:"Long Lanuk",luas:1,ph:null,tanam24:null,tanam25:1931,dolomit24:null,kompos24:null},
+  {no:452,pic:"Masyuri",nama:"Gift Nursery",kampung:"Berau Cocoa",luas:null,ph:null,tanam24:null,tanam25:3444,dolomit24:null,kompos24:null},
+  {no:510,pic:"Jazhari",nama:"Nurmala Situmorang",kampung:"KM 50 Maluang",luas:4,ph:null,tanam24:null,tanam25:1150,dolomit24:null,kompos24:null},
+  {no:633,pic:"Fathul",nama:"Rudi Hartono",kampung:"Pesayan",luas:3,ph:null,tanam24:null,tanam25:1500,dolomit24:null,kompos24:null},
+  {no:777,pic:"Hendra",nama:"Ajang",kampung:"Seramut/Sambaliung",luas:2,ph:null,tanam24:null,tanam25:1632,dolomit24:null,kompos24:null},
+  {no:827,pic:"Irfan",nama:"Aldi Burhan",kampung:"KM 18 Gunung Tabur",luas:2,ph:null,tanam24:null,tanam25:1591,dolomit24:null,kompos24:null},
+  {no:857,pic:"Paulus",nama:"Nur Padi",kampung:"Limunjan",luas:2,ph:null,tanam24:null,tanam25:1920,dolomit24:null,kompos24:null},
+  {no:885,pic:"Paulus",nama:"Edi Gunawan",kampung:"Gurimbang",luas:2,ph:null,tanam24:null,tanam25:1600,dolomit24:null,kompos24:null},
+  {no:887,pic:"Irfan",nama:"H. Thamrin",kampung:"KM 18 Gunung Tabur",luas:2,ph:null,tanam24:null,tanam25:1640,dolomit24:null,kompos24:null},
+  {no:945,pic:"Irfan",nama:"Ambo Tola",kampung:"KM 08 Poros Birang",luas:2,ph:null,tanam24:null,tanam25:1750,dolomit24:null,kompos24:null},
+  {no:995,pic:"Jazhari",nama:"Dr. Andreas Baso",kampung:"Gunung Tabur (paribao)",luas:5,ph:null,tanam24:null,tanam25:2700,dolomit24:null,kompos24:null},
+  {no:1041,pic:"Wiwin Kurnia",nama:"Sakur",kampung:"Tasuk",luas:2,ph:null,tanam24:null,tanam25:2046,dolomit24:null,kompos24:null},
+];
+
+// Scoring
+function gradeOf(d){
+  let s=0;
+  if(d.tanam24>0) s+=40; else if(d.tanam24==null) s+=20;
+  if(d.tanam25>0) s+=30;
+  if(d.dolomit24>0||d.kompos24>0) s+=20;
+  if(d.ph&&d.ph>=5.5&&d.ph<=7) s+=10; else if(d.ph&&d.ph>=4.5) s+=5;
+  if(s>=80) return "A"; if(s>=65) return "B"; if(s>=50) return "C"; if(s>=35) return "D"; return "E";
+}
+const GRADE_COLOR={A:"#4ade80",B:"#86efac",C:"#fbbf24",D:"#fb923c",E:"#f87171"};
+const PETANI=PETANI_DATA.map(d=>({...d,grade:gradeOf(d),
+  growth:(d.tanam25!=null&&d.tanam24!=null&&d.tanam24>0)?Math.round(((d.tanam25-d.tanam24)/d.tanam24)*100):null
+}));
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════
+function switchTab(i){
+  document.querySelectorAll('.pane').forEach((p,j)=>p.classList.toggle('active',j===i));
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  if(i===1){renderPICCards();renderPICBar2();}
+  if(i===2){renderKampungTable();renderKampungBar2();}
+  if(i===3){renderPetaniTable();}
+  if(i===4){renderAnalisis();}
+}
+
+// ═══════════════════════════════════════════════════════════
+// OVERVIEW CHARTS
+// ═══════════════════════════════════════════════════════════
+const CF={responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}},tooltip:{backgroundColor:'#0b1622',borderColor:'#0e2540',borderWidth:1,titleColor:'#94a3b8',bodyColor:'#e2e8f0'}},
+  scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#0e254040'}},y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#0e254040'}}}};
+
+const topPIC=[...PIC_STATS].sort((a,b)=>(b.tanam24+b.tanam25)-(a.tanam24+a.tanam25)).slice(0,10);
+new Chart(document.getElementById('chartPIC'),{type:'bar',
+  data:{labels:topPIC.map(d=>d.pic),
+    datasets:[{label:'2024',data:topPIC.map(d=>d.tanam24),backgroundColor:'#3b82f680',borderColor:'#60a5fa',borderWidth:1,borderRadius:4},
+              {label:'2025',data:topPIC.map(d=>d.tanam25),backgroundColor:'#22c55e80',borderColor:'#4ade80',borderWidth:1,borderRadius:4}]},
+  options:{...CF,plugins:{...CF.plugins,title:{display:false}}}});
+
+new Chart(document.getElementById('chartPie'),{type:'doughnut',
+  data:{labels:['Hanya 2024','Keduanya','Baru 2025','Nol Tanam'],
+    datasets:[{data:[124,162,634,288],backgroundColor:['#fbbf2480','#4ade8080','#22d3ee80','#f8717180'],
+      borderColor:['#fbbf24','#4ade80','#22d3ee','#f87171'],borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10},padding:10}},
+      tooltip:{backgroundColor:'#0b1622',borderColor:'#0e2540',borderWidth:1,titleColor:'#94a3b8',bodyColor:'#e2e8f0'}}}});
+
+const topK=[...KAMPUNG_DATA].sort((a,b)=>(b.tanam24+b.tanam25)-(a.tanam24+a.tanam25)).slice(0,12);
+new Chart(document.getElementById('chartKampung'),{type:'bar',
+  data:{labels:topK.map(d=>d.kampung.length>14?d.kampung.substring(0,14)+'…':d.kampung),
+    datasets:[{label:'2024',data:topK.map(d=>d.tanam24),backgroundColor:'#38bdf880',borderColor:'#38bdf8',borderWidth:1,borderRadius:3},
+              {label:'2025',data:topK.map(d=>d.tanam25),backgroundColor:'#34d39980',borderColor:'#34d399',borderWidth:1,borderRadius:3}]},
+  options:{...CF,plugins:{...CF.plugins}}});
+
+// ═══════════════════════════════════════════════════════════
+// TAB 1 — PIC CARDS
+// ═══════════════════════════════════════════════════════════
+let picSortKey='total';
+function renderPICCards(){
+  picSortKey=document.getElementById('sortPIC').value;
+  let sorted=[...PIC_STATS];
+  if(picSortKey==='total') sorted.sort((a,b)=>(b.tanam24+b.tanam25)-(a.tanam24+a.tanam25));
+  else if(picSortKey==='petani') sorted.sort((a,b)=>b.petani-a.petani);
+  else if(picSortKey==='growth') sorted.sort((a,b)=>{
+    const ga=a.tanam24>0?((a.tanam25-a.tanam24)/a.tanam24):-99;
+    const gb=b.tanam24>0?((b.tanam25-b.tanam24)/b.tanam24):-99;
+    return gb-ga;
+  });
+  else if(picSortKey==='lahan') sorted.sort((a,b)=>b.lahan-a.lahan);
+
+  const container=document.getElementById('pic-cards');
+  document.getElementById('pic-count').textContent=sorted.length+' PIC';
+  container.innerHTML=sorted.map((p,i)=>{
+    const growth=p.tanam24>0?Math.round((p.tanam25-p.tanam24)/p.tanam24*100):null;
+    const r24=p.aktif24?Math.round(p.tanam24/p.aktif24):0;
+    const r25=p.aktif25?Math.round(p.tanam25/p.aktif25):0;
+    const actPct=Math.min(100,Math.round(p.aktif25/p.petani*100));
+    const borderCol=i===0?'#4ade80':i<3?'#60a5fa':'#0e2540';
+    return `<div class="pic-card" style="border-left-color:${borderCol}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-weight:700;font-size:14px">${p.pic}</div>
+          <div style="color:var(--muted);font-size:11px">${p.petani} petani · ${p.lahan.toFixed(1)} Ha</div>
+        </div>
+        ${growth!==null?`<span style="color:${growth>=0?'#4ade80':'#f87171'};font-weight:700;font-size:12px">${growth>=0?'▲':'▼'}${Math.abs(growth)}%</span>`:''}
+      </div>
+      <div class="pic-mini">
+        <div class="pic-mini-box">
+          <div class="pic-mini-lbl">Tanam 2024</div>
+          <div class="pic-mini-val" style="color:#60a5fa">${p.tanam24.toLocaleString()}</div>
+          <div class="pic-mini-sub">±${r24.toLocaleString()} /petani</div>
+        </div>
+        <div class="pic-mini-box">
+          <div class="pic-mini-lbl">Tanam 2025</div>
+          <div class="pic-mini-val" style="color:#4ade80">${p.tanam25.toLocaleString()}</div>
+          <div class="pic-mini-sub">±${r25.toLocaleString()} /petani</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${actPct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px">
+        <span>Aktif 2024: ${p.aktif24}/${p.petani}</span>
+        <span>Aktif 2025: ${p.aktif25}/${p.petani} (${actPct}%)</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let chartPICBar2Instance=null;
+function renderPICBar2(){
+  const sorted=[...PIC_STATS].sort((a,b)=>b.petani-a.petani);
+  const ctx=document.getElementById('chartPICBar2');
+  if(chartPICBar2Instance){chartPICBar2Instance.destroy();}
+  chartPICBar2Instance=new Chart(ctx,{type:'bar',
+    data:{labels:sorted.map(d=>d.pic),
+      datasets:[{label:'Petani',data:sorted.map(d=>d.petani),backgroundColor:'#a78bfa80',borderColor:'#a78bfa',borderWidth:1,borderRadius:4}]},
+    options:{...CF}});
+}
+
+// ═══════════════════════════════════════════════════════════
+// TAB 2 — KAMPUNG
+// ═══════════════════════════════════════════════════════════
+let kampSortKey='petani';
+function sortKampungBy(k){kampSortKey=k;document.getElementById('kampungSort').value=k;renderKampungTable();}
+function renderKampungTable(){
+  kampSortKey=document.getElementById('kampungSort').value||kampSortKey;
+  const q=(document.getElementById('kampungSearch').value||'').toLowerCase();
+  let data=[...KAMPUNG_DATA].filter(k=>!q||k.kampung.toLowerCase().includes(q));
+  data.sort((a,b)=>b[kampSortKey]-a[kampSortKey]);
+  document.getElementById('kamp-count').textContent=data.length+' kampung';
+  const body=document.getElementById('kampungBody');
+  body.innerHTML=data.map((k,i)=>{
+    const growth=k.tanam24>0?Math.round((k.tanam25-k.tanam24)/k.tanam24*100):null;
+    const r24=k.petani?Math.round(k.tanam24/k.petani):0;
+    const r25=k.petani?Math.round(k.tanam25/k.petani):0;
+    return `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="color:var(--text);font-weight:500">${k.kampung}</td>
+      <td style="color:var(--cyan);font-family:monospace">${k.petani}</td>
+      <td style="color:var(--sub)">${k.lahan?.toFixed(1)||'—'}</td>
+      <td style="color:#60a5fa;font-family:monospace">${k.tanam24?.toLocaleString()||'—'}</td>
+      <td style="color:#4ade80;font-family:monospace">${k.tanam25?.toLocaleString()||'—'}</td>
+      <td>${growth!=null?`<span style="color:${growth>=0?'#4ade80':'#f87171'};font-weight:700">${growth>=0?'▲':'▼'}${Math.abs(growth)}%</span>`:'—'}</td>
+      <td style="color:var(--sub);font-family:monospace">${r24?.toLocaleString()||'—'}</td>
+      <td style="color:var(--sub);font-family:monospace">${r25?.toLocaleString()||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+let chartK2Instance=null;
+function renderKampungBar2(){
+  const top15=[...KAMPUNG_DATA].sort((a,b)=>(b.tanam24+b.tanam25)-(a.tanam24+a.tanam25)).slice(0,15);
+  const ctx=document.getElementById('chartKampung2');
+  if(chartK2Instance){chartK2Instance.destroy();}
+  chartK2Instance=new Chart(ctx,{type:'bar',
+    data:{labels:top15.map(d=>d.kampung.length>14?d.kampung.substring(0,14)+'…':d.kampung),
+      datasets:[{label:'2024',data:top15.map(d=>d.tanam24),backgroundColor:'#38bdf880',borderColor:'#38bdf8',borderWidth:1,borderRadius:3},
+                {label:'2025',data:top15.map(d=>d.tanam25),backgroundColor:'#34d39980',borderColor:'#34d399',borderWidth:1,borderRadius:3}]},
+    options:{...CF}});
+}
+
+// ═══════════════════════════════════════════════════════════
+// TAB 3 — PETANI TABLE
+// ═══════════════════════════════════════════════════════════
+let petaniSortKey='tanam24',petaniSortDir='desc';
+function sortPetaniBy(k){
+  if(petaniSortKey===k) petaniSortDir=petaniSortDir==='desc'?'asc':'desc';
+  else{petaniSortKey=k;petaniSortDir='desc';}
+  renderPetaniTable();
+}
+function filterPetani(){renderPetaniTable();}
+
+function renderPetaniTable(){
+  const q=(document.getElementById('petaniSearch')?.value||'').toLowerCase();
+  const fPIC=document.getElementById('filterPIC')?.value||'Semua PIC';
+  const fKamp=document.getElementById('filterKampung')?.value||'Semua Kampung';
+  const fTahun=document.getElementById('filterTahun')?.value||'Semua Tahun';
+  const fGrade=document.getElementById('filterGrade')?.value||'Semua Grade';
+
+  let data=PETANI.filter(d=>{
+    if(q&&!d.nama.toLowerCase().includes(q)&&!d.kampung.toLowerCase().includes(q)) return false;
+    if(fPIC!=='Semua PIC'&&d.pic!==fPIC) return false;
+    if(fKamp!=='Semua Kampung'&&d.kampung!==fKamp) return false;
+    if(fGrade!=='Semua Grade'&&d.grade!==fGrade) return false;
+    if(fTahun==='Hanya 2024'&&d.tanam24==null) return false;
+    if(fTahun==='Hanya 2025'&&d.tanam25==null) return false;
+    if(fTahun==='Keduanya'&&(d.tanam24==null||d.tanam25==null)) return false;
+    return true;
+  });
+
+  data.sort((a,b)=>{
+    const va=a[petaniSortKey]??-1,vb=b[petaniSortKey]??-1;
+    return petaniSortDir==='desc'?vb-va:va-vb;
+  });
+  document.getElementById('petani-count').textContent=data.length+' petani';
+
+  const body=document.getElementById('petaniBody');
+  body.innerHTML=data.map((d,i)=>{
+    const phColor=d.ph?(d.ph>=5.5&&d.ph<=7?'#4ade80':d.ph>=4.5?'#fb923c':'#f87171'):'#64748b';
+    const gc=GRADE_COLOR[d.grade];
+    return `<tr>
+      <td style="color:var(--muted);font-family:monospace">${d.no}</td>
+      <td style="color:var(--sub);font-weight:600">${d.pic}</td>
+      <td style="color:var(--text);font-weight:500">${d.nama}</td>
+      <td style="color:var(--sub)">${d.kampung}</td>
+      <td style="color:var(--sub);font-family:monospace">${d.luas??'—'}</td>
+      <td style="color:${phColor};font-family:monospace">${d.ph??'—'}</td>
+      <td style="color:#60a5fa;font-family:monospace">${d.tanam24?.toLocaleString()||'<span style="color:#475569">—</span>'}</td>
+      <td style="color:#4ade80;font-family:monospace">${d.tanam25?.toLocaleString()||'<span style="color:#475569">—</span>'}</td>
+      <td>${d.growth!=null?`<span style="color:${d.growth>=0?'#4ade80':'#f87171'};font-weight:700">${d.growth>=0?'▲':'▼'}${Math.abs(d.growth)}%</span>`:'—'}</td>
+      <td style="color:var(--sub);font-family:monospace">${d.dolomit24?.toLocaleString()||'—'}</td>
+      <td style="color:var(--sub);font-family:monospace">${d.kompos24?.toLocaleString()||'—'}</td>
+      <td><span class="badge" style="background:${gc}22;color:${gc};border-color:${gc}55">${d.grade}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// Populate filter dropdowns
+(function(){
+  const pics=[...new Set(PETANI.map(d=>d.pic))].sort();
+  const kamps=[...new Set(PETANI.map(d=>d.kampung))].sort();
+  const picSel=document.getElementById('filterPIC');
+  const kSel=document.getElementById('filterKampung');
+  pics.forEach(p=>{const o=document.createElement('option');o.textContent=p;picSel.appendChild(o);});
+  kamps.forEach(k=>{const o=document.createElement('option');o.textContent=k;kSel.appendChild(o);});
+})();
+
+// ═══════════════════════════════════════════════════════════
+// TAB 4 — ANALISIS
+// ═══════════════════════════════════════════════════════════
+function renderAnalisis(){
+  // Top growers
+  const growers=PETANI.filter(d=>d.growth!=null&&d.growth>0).sort((a,b)=>b.growth-a.growth).slice(0,8);
+  document.getElementById('topGrowers').innerHTML=growers.map((d,i)=>`
+    <div class="rank-item">
+      <div><span class="rank-no">#${i+1}</span><span class="rank-name">${d.nama}</span><span class="rank-sub">${d.kampung}</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="color:var(--muted);font-size:10px">${d.tanam24}→${d.tanam25}</span>
+        <span class="rank-val" style="color:#4ade80;min-width:55px;text-align:right">▲${d.growth}%</span>
+      </div>
+    </div>`).join('');
+
+  // Status chart
+  new Chart(document.getElementById('chartStatus'),{type:'doughnut',
+    data:{labels:['Hanya 2024','Keduanya','Baru 2025','Nol Tanam'],
+      datasets:[{data:[124,162,634,288],
+        backgroundColor:['#fbbf2470','#4ade8070','#22d3ee70','#f8717170'],
+        borderColor:['#fbbf24','#4ade80','#22d3ee','#f87171'],borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#0b1622',borderColor:'#0e2540',borderWidth:1,titleColor:'#94a3b8',bodyColor:'#e2e8f0'}}}});
+
+  // Rank prod 2025
+  const rk25=[...PIC_STATS].sort((a,b)=>b.tanam25-a.tanam25).slice(0,5);
+  document.getElementById('rankProd25').innerHTML=rk25.map((p,i)=>`
+    <div class="rank-item">
+      <div><span class="rank-no">#${i+1}</span><span class="rank-name">${p.pic}</span></div>
+      <span class="rank-val" style="color:#4ade80">${p.tanam25.toLocaleString()} <span style="color:var(--muted);font-weight:400;font-size:10px">btg</span></span>
+    </div>`).join('');
+
+  // Rank petani
+  const rkP=[...PIC_STATS].sort((a,b)=>b.petani-a.petani).slice(0,5);
+  document.getElementById('rankPetani').innerHTML=rkP.map((p,i)=>`
+    <div class="rank-item">
+      <div><span class="rank-no">#${i+1}</span><span class="rank-name">${p.pic}</span></div>
+      <span class="rank-val" style="color:#22d3ee">${p.petani} <span style="color:var(--muted);font-weight:400;font-size:10px">ptni</span></span>
+    </div>`).join('');
+
+  // Rank lahan
+  const rkL=[...PIC_STATS].sort((a,b)=>b.lahan-a.lahan).slice(0,5);
+  document.getElementById('rankLahan').innerHTML=rkL.map((p,i)=>`
+    <div class="rank-item">
+      <div><span class="rank-no">#${i+1}</span><span class="rank-name">${p.pic}</span></div>
+      <span class="rank-val" style="color:#a78bfa">${p.lahan.toFixed(1)} <span style="color:var(--muted);font-weight:400;font-size:10px">Ha</span></span>
+    </div>`).join('');
+}
+
+// Init
+renderPICCards();
+renderPICBar2();
+renderKampungTable();
+renderKampungBar2();
+renderPetaniTable();
+</script>
+</body>
+</html>
