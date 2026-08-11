@@ -22,6 +22,7 @@
   .header-sub{font-size:10px;color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-weight:700}
   .header-meta{font-size:11px;color:var(--muted);margin-top:3px}
   .header-right{margin-left:auto;text-align:right;font-size:11px;color:var(--sub)}
+  
   /* TABS */
   .tabs{display:flex;border-bottom:1px solid var(--border);background:#08111e;padding-left:28px;overflow-x:auto}
   .tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);
@@ -123,6 +124,7 @@
     <div class="header-meta">1.208 Petani · 27 PIC · 114 Kampung · Total Lahan 1.057 Ha</div>
   </div>
   <div class="header-right">
+    <div id="lastUpdated" style="margin-top:4px;font-size:10px;color:var(--muted)">Memuat...</div>
     <div style="color:var(--muted);font-size:10px">Update</div>
     <div style="font-weight:600">Juli 2026 · Kaltim</div>
   </div>
@@ -377,129 +379,45 @@
 // ═══════════════════════════════════════════════════════════
 // DATA
 // ═══════════════════════════════════════════════════════════
-const PIC_STATS=[
-  {pic:"Fathul",petani:269,lahan:204.2,tanam24:38398,tanam25:62746,aktif24:91,aktif25:162},
-  {pic:"Hendra",petani:332,lahan:319.2,tanam24:21653,tanam25:99065,aktif24:56,aktif25:253},
-  {pic:"Jazhari",petani:238,lahan:227.5,tanam24:0,tanam25:81294,aktif24:0,aktif25:170},
-  {pic:"Jazz",petani:58,lahan:36.8,tanam24:13319,tanam25:3200,aktif24:42,aktif25:15},
-  {pic:"Wiwin Kurnia",petani:69,lahan:64.4,tanam24:0,tanam25:27058,aktif24:0,aktif25:56},
-  {pic:"Irfan",petani:44,lahan:49.4,tanam24:0,tanam25:39873,aktif24:0,aktif25:43},
-  {pic:"Deswara",petani:56,lahan:34.4,tanam24:6040,tanam25:11340,aktif24:19,aktif25:32},
-  {pic:"Tiwi",petani:43,lahan:42.0,tanam24:21833,tanam25:4305,aktif24:35,aktif25:11},
-  {pic:"Suhardi",petani:24,lahan:18.7,tanam24:0,tanam25:13964,aktif24:0,aktif25:23},
-  {pic:"Paulus",petani:17,lahan:18.0,tanam24:0,tanam25:14541,aktif24:0,aktif25:17},
-  {pic:"Jaliman",petani:28,lahan:31.0,tanam24:12173,tanam25:510,aktif24:25,aktif25:2},
-  {pic:"Masyuri",petani:6,lahan:0,tanam24:3067,tanam25:3454,aktif24:4,aktif25:2},
-  {pic:"Syahnaz",petani:1,lahan:1.0,tanam24:1060,tanam25:63,aktif24:1,aktif25:1},
-  {pic:"Adit",petani:7,lahan:5.0,tanam24:2467,tanam25:0,aktif24:6,aktif25:0},
-  {pic:"Marlyn",petani:2,lahan:2.0,tanam24:1150,tanam25:0,aktif24:2,aktif25:0},
-  {pic:"Puput",petani:2,lahan:1.5,tanam24:370,tanam25:30,aktif24:2,aktif25:1},
-  {pic:"Issaef",petani:7,lahan:0,tanam24:0,tanam25:2220,aktif24:0,aktif25:7},
-  {pic:"Sumarlin",petani:1,lahan:1.2,tanam24:0,tanam25:300,aktif24:0,aktif25:1},
-  {pic:"Enggar",petani:2,lahan:0,tanam24:200,tanam25:0,aktif24:2,aktif25:0},
-  {pic:"Amin",petani:1,lahan:1.0,tanam24:650,tanam25:0,aktif24:1,aktif25:0},
-];
+const APPS_SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
 
-const KAMPUNG_DATA=[
-  {kampung:"Suaran",petani:131,lahan:82.8,tanam24:18705,tanam25:22671},
-  {kampung:"Merasa",petani:93,lahan:85.3,tanam24:5560,tanam25:27695},
-  {kampung:"Long Lanuk",petani:88,lahan:64.7,tanam24:18633,tanam25:18946},
-  {kampung:"Nyapa Indah",petani:79,lahan:38.3,tanam24:7477,tanam25:12630},
-  {kampung:"Seramut/Sambaliung",petani:59,lahan:70.7,tanam24:0,tanam25:19286},
-  {kampung:"Samburakat",petani:38,lahan:36.5,tanam24:11463,tanam25:3668},
-  {kampung:"Tumbit Dayak",petani:35,lahan:28.6,tanam24:2070,tanam25:14217},
-  {kampung:"Birang",petani:33,lahan:28.0,tanam24:0,tanam25:13385},
-  {kampung:"Sukan Tengah",petani:31,lahan:23.0,tanam24:6580,tanam25:5990},
-  {kampung:"Teluk Bayur",petani:29,lahan:28.6,tanam24:1520,tanam25:11600},
-  {kampung:"Tasuk",petani:28,lahan:24.9,tanam24:1110,tanam25:12112},
-  {kampung:"Rantau Panjang",petani:25,lahan:16.1,tanam24:2540,tanam25:5190},
-  {kampung:"Gurimbang",petani:24,lahan:17.0,tanam24:2600,tanam25:7557},
-  {kampung:"Maluang",petani:23,lahan:21.0,tanam24:300,tanam25:9705},
-  {kampung:"Meraang",petani:20,lahan:19.9,tanam24:8360,tanam25:840},
-  {kampung:"Sungai Enau",petani:19,lahan:10.8,tanam24:4820,tanam25:2630},
-  {kampung:"KM 12 Gunung Tabur",petani:17,lahan:16.5,tanam24:0,tanam25:8730},
-  {kampung:"Bena Baru",petani:16,lahan:10.0,tanam24:2718,tanam25:2985},
-  {kampung:"Pegat Bukur",petani:16,lahan:14.7,tanam24:820,tanam25:5300},
-  {kampung:"Kp.Birang",petani:16,lahan:11.5,tanam24:5965,tanam25:1750},
-  {kampung:"Sambakungan",petani:12,lahan:7.5,tanam24:4122,tanam25:600},
-  {kampung:"Satta",petani:11,lahan:11.0,tanam24:2819,tanam25:0},
-  {kampung:"Inaran",petani:10,lahan:8.0,tanam24:1830,tanam25:400},
-  {kampung:"Paribao/Gunung Tabur",petani:9,lahan:8.5,tanam24:0,tanam25:5860},
-  {kampung:"KM 18 Gunung Tabur",petani:9,lahan:12.5,tanam24:0,tanam25:8540},
-  {kampung:"Batu-Batu",petani:7,lahan:5.0,tanam24:1290,tanam25:300},
-  {kampung:"Maluang/Paribao",petani:7,lahan:9.5,tanam24:0,tanam25:5100},
-  {kampung:"Tumbit Melayu",petani:7,lahan:7.5,tanam24:0,tanam25:4990},
-  {kampung:"Bebanir Bangun",petani:6,lahan:2.5,tanam24:0,tanam25:1309},
-  {kampung:"KAT Birang",petani:6,lahan:8.0,tanam24:0,tanam25:2370},
-];
+let PIC_STATS = [];
+let KAMPUNG_DATA = [];
+let PETANI_DATA = [];
+let PETANI = [];
 
-const PETANI_DATA=[
-  {no:9,pic:"Jaliman",nama:"Darmansyah",kampung:"Satta",luas:1,ph:null,tanam24:234,tanam25:null,dolomit24:null,kompos24:null},
-  {no:11,pic:"Fathul",nama:"Prihadi",kampung:"Sukan Tengah",luas:0.75,ph:null,tanam24:580,tanam25:45,dolomit24:50,kompos24:2900},
-  {no:13,pic:"Fathul",nama:"Dominikus Ambuk",kampung:"Suaran",luas:0.5,ph:null,tanam24:350,tanam25:130,dolomit24:50,kompos24:1980},
-  {no:14,pic:"Fathul",nama:"Syahroni",kampung:"Suaran",luas:1,ph:null,tanam24:450,tanam25:null,dolomit24:50,kompos24:2000},
-  {no:15,pic:"Fathul",nama:"Kosmas Hasan",kampung:"Suaran",luas:0.5,ph:null,tanam24:300,tanam25:20,dolomit24:50,kompos24:1500},
-  {no:16,pic:"Fathul",nama:"Saverinus Jebaru",kampung:"Suaran",luas:0.5,ph:null,tanam24:275,tanam25:50,dolomit24:50,kompos24:1000},
-  {no:17,pic:"Fathul",nama:"PT ABL",kampung:"Tanjung Batu",luas:2,ph:null,tanam24:1365,tanam25:4546,dolomit24:null,kompos24:17000},
-  {no:18,pic:"Fathul",nama:"Yakobus",kampung:"Suaran",luas:1,ph:null,tanam24:500,tanam25:545,dolomit24:50,kompos24:3125},
-  {no:19,pic:"Fathul",nama:"Aloysius Ngambut",kampung:"Suaran",luas:0.5,ph:null,tanam24:450,tanam25:1040,dolomit24:75,kompos24:1750},
-  {no:20,pic:"Fathul",nama:"Karolus Samin",kampung:"Suaran",luas:0.5,ph:null,tanam24:370,tanam25:null,dolomit24:50,kompos24:1850},
-  {no:21,pic:"Fathul",nama:"Yohanis Cipo",kampung:"Suaran",luas:0.25,ph:null,tanam24:85,tanam25:10,dolomit24:25,kompos24:425},
-  {no:22,pic:"Fathul",nama:"Anselinus Ardu",kampung:"Suaran",luas:1,ph:null,tanam24:420,tanam25:250,dolomit24:50,kompos24:2050},
-  {no:23,pic:"Fathul",nama:"Paskalis Penalun",kampung:"Suaran",luas:0.5,ph:null,tanam24:170,tanam25:220,dolomit24:25,kompos24:850},
-  {no:24,pic:"Hendra",nama:"Mansyah",kampung:"Labanan Makarti",luas:1.5,ph:null,tanam24:1050,tanam25:null,dolomit24:50,kompos24:3000},
-  {no:25,pic:"Fathul",nama:"Matal",kampung:"Teluk Bayur",luas:1,ph:null,tanam24:450,tanam25:500,dolomit24:50,kompos24:2000},
-  {no:26,pic:"Fathul",nama:"Ahmad Junaidi",kampung:"Sambakungan",luas:1,ph:null,tanam24:393,tanam25:null,dolomit24:50,kompos24:2500},
-  {no:27,pic:"Fathul",nama:"Haerudin",kampung:"Samburakat",luas:2,ph:null,tanam24:1100,tanam25:null,dolomit24:null,kompos24:0},
-  {no:30,pic:"Hendra",nama:"Sofera",kampung:"Bena Baru",luas:1,ph:null,tanam24:228,tanam25:180,dolomit24:null,kompos24:1140},
-  {no:31,pic:"Hendra",nama:"Wempi",kampung:"Bena Baru",luas:1,ph:null,tanam24:430,tanam25:null,dolomit24:null,kompos24:2160},
-  {no:36,pic:"Fathul",nama:"Saverinus Burhan",kampung:"Suaran",luas:0.5,ph:5.4,tanam24:475,tanam25:35,dolomit24:50,kompos24:2150},
-  {no:37,pic:"Marlyn",nama:"Hartono",kampung:"Inaran",luas:1,ph:5.7,tanam24:400,tanam25:null,dolomit24:50,kompos24:1750},
-  {no:38,pic:"Marlyn",nama:"Helen",kampung:"Inaran",luas:1,ph:5.1,tanam24:750,tanam25:null,dolomit24:50,kompos24:3000},
-  {no:39,pic:"Jaliman",nama:"Hamka",kampung:"Samburakat",luas:2,ph:4.5,tanam24:1157,tanam25:null,dolomit24:50,kompos24:4250},
-  {no:41,pic:"Fathul",nama:"Akhmad Multazam",kampung:"Sukan Tengah",luas:1,ph:6,tanam24:500,tanam25:null,dolomit24:50,kompos24:2500},
-  {no:42,pic:"Hendra",nama:"BUMK Labanan Makarti",kampung:"BUMK Labanan",luas:1,ph:5.3,tanam24:1375,tanam25:null,dolomit24:null,kompos24:7500},
-  {no:43,pic:"Jaliman",nama:"Rasli",kampung:"Batu-Batu",luas:1,ph:5.5,tanam24:590,tanam25:300,dolomit24:50,kompos24:2850},
-  {no:46,pic:"Fathul",nama:"Rahni",kampung:"Sukan Tengah",luas:2,ph:null,tanam24:1150,tanam25:100,dolomit24:100,kompos24:3750},
-  {no:47,pic:"Fathul",nama:"Lalu Mustafa Supiandi",kampung:"Sukan Tengah",luas:1,ph:null,tanam24:650,tanam25:700,dolomit24:100,kompos24:6000},
-  {no:48,pic:"Fathul",nama:"Husen",kampung:"Sukan Tengah",luas:1,ph:null,tanam24:630,tanam25:300,dolomit24:50,kompos24:5860},
-  {no:49,pic:"Fathul",nama:"Nurdin",kampung:"Sukan Tengah",luas:1,ph:null,tanam24:350,tanam25:400,dolomit24:50,kompos24:3870},
-  {no:53,pic:"Puput",nama:"Jamal",kampung:"Pegat Bukur",luas:1,ph:5.5,tanam24:270,tanam25:30,dolomit24:50,kompos24:1600},
-  {no:57,pic:"Jaliman",nama:"Muhammad Sam",kampung:"Samburakat",luas:1.5,ph:null,tanam24:980,tanam25:null,dolomit24:50,kompos24:3600},
-  {no:62,pic:"Syahnaz",nama:"Caridi",kampung:"Tasuk",luas:1,ph:null,tanam24:1060,tanam25:63,dolomit24:50,kompos24:4980},
-  {no:71,pic:"Jaliman",nama:"Wahono",kampung:"Samburakat",luas:4,ph:null,tanam24:2000,tanam25:null,dolomit24:100,kompos24:5000},
-  {no:79,pic:"Hendra",nama:"Merang",kampung:"Merasa",luas:2,ph:null,tanam24:1507,tanam25:2050,dolomit24:50,kompos24:5500},
-  {no:81,pic:"Fathul",nama:"Achmad Effendy",kampung:"Suaran",luas:1.5,ph:null,tanam24:900,tanam25:330,dolomit24:50,kompos24:4200},
-  {no:84,pic:"Hendra",nama:"Isak",kampung:"Merasa",luas:1,ph:null,tanam24:600,tanam25:200,dolomit24:50,kompos24:2100},
-  {no:107,pic:"Fathul",nama:"Agustinus Sudirman",kampung:"Suaran",luas:1,ph:null,tanam24:735,tanam25:270,dolomit24:50,kompos24:3750},
-  {no:118,pic:"Fathul",nama:"Heribertus",kampung:"Suaran",luas:0.5,ph:null,tanam24:150,tanam25:760,dolomit24:25,kompos24:750},
-  {no:146,pic:"Hendra",nama:"Simson",kampung:"Long Lanuk",luas:0.5,ph:null,tanam24:160,tanam25:510,dolomit24:25,kompos24:1000},
-  {no:147,pic:"Hendra",nama:"Naftalie",kampung:"Long Lanuk",luas:1,ph:null,tanam24:530,tanam25:350,dolomit24:50,kompos24:2500},
-  {no:149,pic:"Hendra",nama:"Asha",kampung:"Long Lanuk",luas:0.5,ph:null,tanam24:220,tanam25:1300,dolomit24:25,kompos24:1500},
-  {no:156,pic:"Hendra",nama:"Joko Iswanto",kampung:"Tumbit Dayak",luas:2,ph:null,tanam24:1520,tanam25:800,dolomit24:null,kompos24:3600},
-  {no:159,pic:"Fathul",nama:"Asis",kampung:"Sambakungan",luas:1,ph:null,tanam24:500,tanam25:600,dolomit24:50,kompos24:2500},
-  {no:166,pic:"Fathul",nama:"Mariono",kampung:"Teluk Bayur",luas:1,ph:null,tanam24:290,tanam25:1200,dolomit24:50,kompos24:2500},
-  {no:171,pic:"Fathul",nama:"Norman",kampung:"Gurimbang",luas:1,ph:null,tanam24:800,tanam25:380,dolomit24:50,kompos24:3000},
-  {no:179,pic:"Hendra",nama:"Daniel Ding",kampung:"Long Lanuk",luas:0.5,ph:null,tanam24:340,tanam25:620,dolomit24:null,kompos24:750},
-  {no:188,pic:"Fathul",nama:"Prihadi Maluang",kampung:"Maluang",luas:1,ph:null,tanam24:300,tanam25:530,dolomit24:50,kompos24:1500},
-  {no:190,pic:"Hendra",nama:"Heru Windiyatno",kampung:"Teluk Bayur",luas:1,ph:null,tanam24:380,tanam25:1500,dolomit24:50,kompos24:2500},
-  {no:197,pic:"Fathul",nama:"Taufik",kampung:"Suaran",luas:1,ph:null,tanam24:400,tanam25:550,dolomit24:50,kompos24:4400},
-  {no:290,pic:"Tiwi",nama:"Kamarudin",kampung:"Kp.Birang",luas:0.8,ph:null,tanam24:665,tanam25:250,dolomit24:null,kompos24:null},
-  {no:293,pic:"Tiwi",nama:"Aliansyah",kampung:"Long Lanuk",luas:1.9,ph:null,tanam24:950,tanam25:1300,dolomit24:null,kompos24:null},
-  {no:305,pic:"Tiwi",nama:"Petrus Dul Hung",kampung:"Long Lanuk",luas:2,ph:null,tanam24:2655,tanam25:1080,dolomit24:null,kompos24:null},
-  {no:402,pic:"Hendra",nama:"Robertus Diang",kampung:"Long Lanuk",luas:1,ph:null,tanam24:null,tanam25:1931,dolomit24:null,kompos24:null},
-  {no:452,pic:"Masyuri",nama:"Gift Nursery",kampung:"Berau Cocoa",luas:null,ph:null,tanam24:null,tanam25:3444,dolomit24:null,kompos24:null},
-  {no:510,pic:"Jazhari",nama:"Nurmala Situmorang",kampung:"KM 50 Maluang",luas:4,ph:null,tanam24:null,tanam25:1150,dolomit24:null,kompos24:null},
-  {no:633,pic:"Fathul",nama:"Rudi Hartono",kampung:"Pesayan",luas:3,ph:null,tanam24:null,tanam25:1500,dolomit24:null,kompos24:null},
-  {no:777,pic:"Hendra",nama:"Ajang",kampung:"Seramut/Sambaliung",luas:2,ph:null,tanam24:null,tanam25:1632,dolomit24:null,kompos24:null},
-  {no:827,pic:"Irfan",nama:"Aldi Burhan",kampung:"KM 18 Gunung Tabur",luas:2,ph:null,tanam24:null,tanam25:1591,dolomit24:null,kompos24:null},
-  {no:857,pic:"Paulus",nama:"Nur Padi",kampung:"Limunjan",luas:2,ph:null,tanam24:null,tanam25:1920,dolomit24:null,kompos24:null},
-  {no:885,pic:"Paulus",nama:"Edi Gunawan",kampung:"Gurimbang",luas:2,ph:null,tanam24:null,tanam25:1600,dolomit24:null,kompos24:null},
-  {no:887,pic:"Irfan",nama:"H. Thamrin",kampung:"KM 18 Gunung Tabur",luas:2,ph:null,tanam24:null,tanam25:1640,dolomit24:null,kompos24:null},
-  {no:945,pic:"Irfan",nama:"Ambo Tola",kampung:"KM 08 Poros Birang",luas:2,ph:null,tanam24:null,tanam25:1750,dolomit24:null,kompos24:null},
-  {no:995,pic:"Jazhari",nama:"Dr. Andreas Baso",kampung:"Gunung Tabur (paribao)",luas:5,ph:null,tanam24:null,tanam25:2700,dolomit24:null,kompos24:null},
-  {no:1041,pic:"Wiwin Kurnia",nama:"Sakur",kampung:"Tasuk",luas:2,ph:null,tanam24:null,tanam25:2046,dolomit24:null,kompos24:null},
-];
+async function loadData() {
+  try {
+    const res = await fetch(APPS_SCRIPT_URL);
+    const json = await res.json();
+    PIC_STATS = json.picStats;
+    KAMPUNG_DATA = json.kampungData;
+    PETANI_DATA = json.petaniData;
+    PETANI = PETANI_DATA.map(d => ({
+      ...d,
+      grade: gradeOf(d),
+      growth: (d.tanam25 != null && d.tanam24 != null && d.tanam24 > 0)
+        ? Math.round(((d.tanam25 - d.tanam24) / d.tanam24) * 100)
+        : null
+    }));
+
+    document.getElementById('lastUpdated').textContent =
+      'Terakhir update: ' + new Date(json.lastUpdated).toLocaleTimeString('id-ID');
+
+    // Re-render everything with fresh data
+    renderPICCards(); renderPICBar2();
+    renderKampungTable(); renderKampungBar2();
+    renderPetaniTable();
+    // (Also re-run renderAnalisis() if the user is on Tab 4 — see note below)
+
+  } catch (err) {
+    console.error('Failed to load data:', err);
+    document.getElementById('lastUpdated').textContent = '⚠️ Gagal memuat data terbaru';
+  }
+}
+
+loadData(); // initial load
+setInterval(loadData, 15000); // refresh every 15 seconds
 
 // Scoring
 function gradeOf(d){
