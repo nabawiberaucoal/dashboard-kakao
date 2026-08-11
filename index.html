@@ -22,7 +22,6 @@
   .header-sub{font-size:10px;color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-weight:700}
   .header-meta{font-size:11px;color:var(--muted);margin-top:3px}
   .header-right{margin-left:auto;text-align:right;font-size:11px;color:var(--sub)}
-  
   /* TABS */
   .tabs{display:flex;border-bottom:1px solid var(--border);background:#08111e;padding-left:28px;overflow-x:auto}
   .tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);
@@ -121,7 +120,7 @@
   <div>
     <div class="header-sub">Plant Preservation Program · Kalimantan Timur</div>
     <div class="header-title">Dashboard Monitoring Petani Kakao 2024–2025</div>
-    <div class="header-meta">1.208 Petani · 27 PIC · 114 Kampung · Total Lahan 1.057 Ha</div>
+    <div class="header-meta" id="headerMeta">Memuat data...</div>
   </div>
   <div class="header-right">
     <div id="lastUpdated" style="margin-top:4px;font-size:10px;color:var(--muted)">Memuat...</div>
@@ -147,27 +146,27 @@
   <div class="kpi-row">
     <div class="kpi" style="border-color:#22d3ee25">
       <div class="kpi-label">🧑‍🌾 Total Petani</div>
-      <div class="kpi-val" style="color:var(--cyan)">1.208</div>
+      <div class="kpi-val" style="color:var(--cyan)" id="kpiTotalPetani">—</div>
       <div class="kpi-sub">seluruh program</div>
     </div>
     <div class="kpi" style="border-color:#a78bfa25">
       <div class="kpi-label">🏞️ Total Lahan</div>
-      <div class="kpi-val" style="color:var(--purple)">1.057 Ha</div>
+      <div class="kpi-val" style="color:var(--purple)" id="kpiTotalLahan">—</div>
       <div class="kpi-sub">terdata</div>
     </div>
     <div class="kpi" style="border-color:#60a5fa25">
       <div class="kpi-label">🌿 Tanam 2024</div>
-      <div class="kpi-val" style="color:var(--blue)">122.380</div>
+      <div class="kpi-val" style="color:var(--blue)" id="kpiTanam24">—</div>
       <div class="kpi-sub">batang kakao</div>
     </div>
     <div class="kpi" style="border-color:#4ade8025">
       <div class="kpi-label">🌳 Tanam 2025</div>
-      <div class="kpi-val" style="color:var(--green)">363.963</div>
-      <div class="kpi-sub">▲ 197% vs 2024</div>
+      <div class="kpi-val" style="color:var(--green)" id="kpiTanam25">—</div>
+      <div class="kpi-sub" id="kpiGrowthSub">—</div>
     </div>
     <div class="kpi" style="border-color:#fbbf2425">
       <div class="kpi-label">📊 Total Kumulatif</div>
-      <div class="kpi-val" style="color:var(--amber)">486.343</div>
+      <div class="kpi-val" style="color:var(--amber)" id="kpiTotalKumulatif">—</div>
       <div class="kpi-sub">2024 + 2025</div>
     </div>
   </div>
@@ -175,29 +174,29 @@
   <div class="grid4">
     <div class="hi-card" style="border-color:#fbbf2430;border-left:3px solid var(--amber)">
       <div class="hi-card-title">Hanya Tanam 2024</div>
-      <div class="hi-card-val" style="color:var(--amber)">124</div>
+      <div class="hi-card-val" style="color:var(--amber)" id="hiHanya24">—</div>
       <div class="hi-card-note">Perlu follow-up 2025</div>
     </div>
     <div class="hi-card" style="border-color:#4ade8030;border-left:3px solid var(--green)">
       <div class="hi-card-title">Tanam Keduanya</div>
-      <div class="hi-card-val" style="color:var(--green)">162</div>
+      <div class="hi-card-val" style="color:var(--green)" id="hiKeduanya">—</div>
       <div class="hi-card-note">Konsisten 2 tahun</div>
     </div>
     <div class="hi-card" style="border-color:#22d3ee30;border-left:3px solid var(--cyan)">
       <div class="hi-card-title">Baru Masuk 2025</div>
-      <div class="hi-card-val" style="color:var(--cyan)">634</div>
+      <div class="hi-card-val" style="color:var(--cyan)" id="hiBaru25">—</div>
       <div class="hi-card-note">Petani baru program</div>
     </div>
     <div class="hi-card" style="border-color:#f8717130;border-left:3px solid var(--red)">
       <div class="hi-card-title">Tidak Ada Tanam</div>
-      <div class="hi-card-val" style="color:var(--red)">288</div>
+      <div class="hi-card-val" style="color:var(--red)" id="hiNolTanam">—</div>
       <div class="hi-card-note">Butuh intervensi segera</div>
     </div>
   </div>
 
   <div class="alert-row">
-    <div class="alert alert-red">🚨 <strong>288 petani nol tanam</strong> — dominan di PIC Jaliman (dropout 2025) dan kelompok baru tanpa realisasi. Kunjungan lapangan diprioritaskan dalam 30 hari.</div>
-    <div class="alert alert-green">🏆 <strong>PIC Hendra & Jazhari</strong> mendominasi 2025 dengan 99k + 81k batang. Model pendampingan mereka perlu direplikasi ke PIC dengan performa rendah.</div>
+    <div class="alert alert-red" id="alertRed">🚨 Memuat analisis...</div>
+    <div class="alert alert-green" id="alertGreen">🏆 Memuat analisis...</div>
   </div>
 
   <div class="grid2">
@@ -351,33 +350,33 @@
     <div class="rec-grid">
       <div class="rec-card" style="border-left:3px solid var(--red)">
         <div class="rec-title" style="color:var(--red)">🔴 Intervensi Darurat (30 hari)</div>
-        <div class="rec-body">288 petani nol tanam — fokus pada PIC Jaliman (25 aktif 2024 → 2 saja 2025, dropout 92%) dan kelompok Meraang yang mengalami penurunan drastis. Verifikasi kondisi fisik lahan sebelum close monitoring period.</div>
+        <div class="rec-body" id="recRed">Memuat...</div>
       </div>
       <div class="rec-card" style="border-left:3px solid var(--amber)">
         <div class="rec-title" style="color:var(--amber)">🟡 Risk: Dropout Masif 2025</div>
-        <div class="rec-body">124 petani aktif 2024 tidak muncul di 2025. PIC Jazz paling parah: 42 aktif 2024 → 15 saja di 2025 (dropout 64%). Lakukan re-engagement call dalam 14 hari dan konfirmasi status bibit serta ketersediaan lahan.</div>
+        <div class="rec-body" id="recAmber">Memuat...</div>
       </div>
       <div class="rec-card" style="border-left:3px solid var(--green)">
         <div class="rec-title" style="color:var(--green)">🟢 Scale Up: Replikasi Model Sukses</div>
-        <div class="rec-body">Hendra (99k btg 2025, +357% YoY) & Jazhari (81k btg, entry baru) terbukti efektif dalam ekspansi area baru (Seramut, Sambaliung, Gunung Tabur). Dokumentasi SOP dan pola distribusi mereka untuk training PIC lain.</div>
+        <div class="rec-body" id="recGreen">Memuat...</div>
       </div>
       <div class="rec-card" style="border-left:3px solid var(--blue)">
         <div class="rec-title" style="color:var(--blue)">🔵 Data Gap: GAP & Compliance</div>
-        <div class="rec-body">pH tanah hanya tercatat untuk &lt;15% petani. Data dolomit/kompos 2025 mayoritas kosong. Ini critical gap untuk pelaporan GAP, CSR compliance, dan carbon credit calculation. Wajibkan formulir lapangan terstandardisasi mulai siklus berikutnya.</div>
+        <div class="rec-body">pH tanah dan data dolomit/kompos 2025 masih banyak kosong. Ini critical gap untuk pelaporan GAP, CSR compliance, dan carbon credit calculation. Wajibkan formulir lapangan terstandardisasi mulai siklus berikutnya.</div>
       </div>
     </div>
   </div>
 </div>
 
 <div class="footer">
-  <span>Plant Preservation Dashboard · 1.208 petani · 27 PIC · 114 Kampung · Juli 2026</span>
+  <span id="footerLeft">Plant Preservation Dashboard</span>
   <span>Scoring: Tanam'24 (40pt) + Tanam'25 (30pt) + Input Pupuk (20pt) + pH (10pt)</span>
 </div>
 </div><!-- /main -->
 
 <script>
 // ═══════════════════════════════════════════════════════════
-// DATA
+// DATA LOADING
 // ═══════════════════════════════════════════════════════════
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxzXwZ_kpP4-pbrFfBC7SXiiSIgOJxWvalK4-TSpYIvAViRyvxbFLfeiYtAVUvCZFM0/exec';
 
@@ -385,39 +384,6 @@ let PIC_STATS = [];
 let KAMPUNG_DATA = [];
 let PETANI_DATA = [];
 let PETANI = [];
-
-async function loadData() {
-  try {
-    const res = await fetch(APPS_SCRIPT_URL);
-    const json = await res.json();
-    PIC_STATS = json.picStats;
-    KAMPUNG_DATA = json.kampungData;
-    PETANI_DATA = json.petaniData;
-    PETANI = PETANI_DATA.map(d => ({
-      ...d,
-      grade: gradeOf(d),
-      growth: (d.tanam25 != null && d.tanam24 != null && d.tanam24 > 0)
-        ? Math.round(((d.tanam25 - d.tanam24) / d.tanam24) * 100)
-        : null
-    }));
-
-    document.getElementById('lastUpdated').textContent =
-      'Terakhir update: ' + new Date(json.lastUpdated).toLocaleTimeString('id-ID');
-
-    // Re-render everything with fresh data
-    renderPICCards(); renderPICBar2();
-    renderKampungTable(); renderKampungBar2();
-    renderPetaniTable();
-    // (Also re-run renderAnalisis() if the user is on Tab 4 — see note below)
-
-  } catch (err) {
-    console.error('Failed to load data:', err);
-    document.getElementById('lastUpdated').textContent = '⚠️ Gagal memuat data terbaru';
-  }
-}
-
-loadData(); // initial load
-setInterval(loadData, 15000); // refresh every 15 seconds
 
 // Scoring
 function gradeOf(d){
@@ -429,6 +395,112 @@ function gradeOf(d){
   if(s>=80) return "A"; if(s>=65) return "B"; if(s>=50) return "C"; if(s>=35) return "D"; return "E";
 }
 const GRADE_COLOR={A:"#4ade80",B:"#86efac",C:"#fbbf24",D:"#fb923c",E:"#f87171"};
+
+async function loadData() {
+  try {
+    const res = await fetch(APPS_SCRIPT_URL);
+    const json = await res.json();
+    PIC_STATS = json.picStats || [];
+    KAMPUNG_DATA = json.kampungData || [];
+    PETANI_DATA = json.petaniData || [];
+    PETANI = PETANI_DATA.map(d => ({
+      ...d,
+      grade: gradeOf(d),
+      growth: (d.tanam25 != null && d.tanam24 != null && d.tanam24 > 0)
+        ? Math.round(((d.tanam25 - d.tanam24) / d.tanam24) * 100)
+        : null
+    }));
+
+    document.getElementById('lastUpdated').textContent =
+      'Terakhir update: ' + new Date(json.lastUpdated).toLocaleTimeString('id-ID');
+
+    updateKPIs();
+    populateFilterDropdowns();
+    renderOverviewCharts();
+    renderPICCards(); renderPICBar2();
+    renderKampungTable(); renderKampungBar2();
+    renderPetaniTable();
+
+    // Keep Tab 4 fresh too if it's the one currently visible
+    if (document.getElementById('pane-4').classList.contains('active')) {
+      renderAnalisis();
+    }
+
+  } catch (err) {
+    console.error('Failed to load data:', err);
+    document.getElementById('lastUpdated').textContent = '⚠️ Gagal memuat data terbaru';
+  }
+}
+
+loadData(); // initial load
+setInterval(loadData, 15000); // refresh every 15 seconds
+
+// ═══════════════════════════════════════════════════════════
+// KPI + HEADER/FOOTER — computed fresh from live data every load
+// ═══════════════════════════════════════════════════════════
+function updateKPIs(){
+  const totalPetani = PETANI_DATA.length;
+  const totalLahan = PETANI_DATA.reduce((s,d)=>s+(d.luas||0),0);
+  const tanam24 = PETANI_DATA.reduce((s,d)=>s+(d.tanam24||0),0);
+  const tanam25 = PETANI_DATA.reduce((s,d)=>s+(d.tanam25||0),0);
+  const totalKumulatif = tanam24 + tanam25;
+  const growthPct = tanam24>0 ? Math.round(((tanam25-tanam24)/tanam24)*100) : null;
+
+  const hanya24 = PETANI_DATA.filter(d=>d.tanam24!=null && d.tanam24>0 && (d.tanam25==null||d.tanam25===0)).length;
+  const keduanya = PETANI_DATA.filter(d=>(d.tanam24||0)>0 && (d.tanam25||0)>0).length;
+  const baru25 = PETANI_DATA.filter(d=>(d.tanam24==null||d.tanam24===0) && d.tanam25!=null && d.tanam25>0).length;
+  const nolTanam = PETANI_DATA.filter(d=>(d.tanam24||0)===0 && (d.tanam25||0)===0).length;
+
+  const picCount = new Set(PETANI_DATA.map(d=>d.pic).filter(Boolean)).size;
+  const kampCount = new Set(PETANI_DATA.map(d=>d.kampung).filter(Boolean)).size;
+
+  document.getElementById('kpiTotalPetani').textContent = totalPetani.toLocaleString('id-ID');
+  document.getElementById('kpiTotalLahan').textContent = totalLahan.toFixed(0)+' Ha';
+  document.getElementById('kpiTanam24').textContent = tanam24.toLocaleString('id-ID');
+  document.getElementById('kpiTanam25').textContent = tanam25.toLocaleString('id-ID');
+  document.getElementById('kpiGrowthSub').textContent = growthPct!=null ? `${growthPct>=0?'▲':'▼'} ${Math.abs(growthPct)}% vs 2024` : '—';
+  document.getElementById('kpiTotalKumulatif').textContent = totalKumulatif.toLocaleString('id-ID');
+
+  document.getElementById('hiHanya24').textContent = hanya24;
+  document.getElementById('hiKeduanya').textContent = keduanya;
+  document.getElementById('hiBaru25').textContent = baru25;
+  document.getElementById('hiNolTanam').textContent = nolTanam;
+
+  document.getElementById('headerMeta').textContent =
+    `${totalPetani.toLocaleString('id-ID')} Petani · ${picCount} PIC · ${kampCount} Kampung · Total Lahan ${totalLahan.toFixed(0)} Ha`;
+  document.getElementById('footerLeft').textContent =
+    `Plant Preservation Dashboard · ${totalPetani.toLocaleString('id-ID')} petani · ${picCount} PIC · ${kampCount} Kampung`;
+
+  // Alerts — computed from real PIC_STATS rather than hardcoded names
+  if (PIC_STATS.length){
+    const worst = [...PIC_STATS].sort((a,b)=>{
+      const da = a.petani ? (a.petani-a.aktif25)/a.petani : 0;
+      const db = b.petani ? (b.petani-b.aktif25)/b.petani : 0;
+      return db-da;
+    })[0];
+    const best = [...PIC_STATS].sort((a,b)=>b.tanam25-a.tanam25)[0];
+    document.getElementById('alertRed').innerHTML =
+      `🚨 <strong>${nolTanam} petani nol tanam</strong> — PIC dengan dropout tertinggi: <strong>${worst.pic}</strong> (${worst.aktif25}/${worst.petani} aktif 2025). Kunjungan lapangan diprioritaskan dalam 30 hari.`;
+    document.getElementById('alertGreen').innerHTML =
+      `🏆 <strong>PIC ${best.pic}</strong> memimpin realisasi 2025 dengan ${best.tanam25.toLocaleString('id-ID')} batang. Model pendampingannya perlu direplikasi ke PIC dengan performa rendah.`;
+  }
+
+  // Rec cards — top of Tab 4, using the same computed values
+  if (PIC_STATS.length){
+    const worstDrop = [...PIC_STATS].sort((a,b)=>{
+      const da = a.petani ? (a.aktif24-a.aktif25)/(a.aktif24||1) : 0;
+      const db = b.petani ? (b.aktif24-b.aktif25)/(b.aktif24||1) : 0;
+      return db-da;
+    })[0];
+    const bestPIC = [...PIC_STATS].sort((a,b)=>b.tanam25-a.tanam25)[0];
+    document.getElementById('recRed').textContent =
+      `${nolTanam} petani nol tanam terdeteksi. Verifikasi kondisi fisik lahan sebelum close monitoring period.`;
+    document.getElementById('recAmber').textContent =
+      `${hanya24} petani aktif 2024 tidak muncul di 2025. PIC ${worstDrop.pic} paling signifikan: ${worstDrop.aktif24} aktif 2024 → ${worstDrop.aktif25} di 2025.`;
+    document.getElementById('recGreen').textContent =
+      `PIC ${bestPIC.pic} (${bestPIC.tanam25.toLocaleString('id-ID')} btg 2025) menunjukkan performa terbaik. Dokumentasikan pola distribusinya untuk training PIC lain.`;
+  }
+}
 
 // ═══════════════════════════════════════════════════════════
 // TABS
@@ -443,33 +515,45 @@ function switchTab(i){
 }
 
 // ═══════════════════════════════════════════════════════════
-// OVERVIEW CHARTS
+// OVERVIEW CHARTS — now rebuilt every refresh, not just once at load
 // ═══════════════════════════════════════════════════════════
 const CF={responsive:true,maintainAspectRatio:false,
   plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}},tooltip:{backgroundColor:'#0b1622',borderColor:'#0e2540',borderWidth:1,titleColor:'#94a3b8',bodyColor:'#e2e8f0'}},
   scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#0e254040'}},y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#0e254040'}}}};
 
-const topPIC=[...PIC_STATS].sort((a,b)=>(b.tanam24+b.tanam25)-(a.tanam24+a.tanam25)).slice(0,10);
-new Chart(document.getElementById('chartPIC'),{type:'bar',
-  data:{labels:topPIC.map(d=>d.pic),
-    datasets:[{label:'2024',data:topPIC.map(d=>d.tanam24),backgroundColor:'#3b82f680',borderColor:'#60a5fa',borderWidth:1,borderRadius:4},
-              {label:'2025',data:topPIC.map(d=>d.tanam25),backgroundColor:'#22c55e80',borderColor:'#4ade80',borderWidth:1,borderRadius:4}]},
-  options:{...CF,plugins:{...CF.plugins,title:{display:false}}}});
+let chartPICInstance=null, chartPieInstance=null, chartKampungInstance=null;
 
-new Chart(document.getElementById('chartPie'),{type:'doughnut',
-  data:{labels:['Hanya 2024','Keduanya','Baru 2025','Nol Tanam'],
-    datasets:[{data:[124,162,634,288],backgroundColor:['#fbbf2480','#4ade8080','#22d3ee80','#f8717180'],
-      borderColor:['#fbbf24','#4ade80','#22d3ee','#f87171'],borderWidth:2}]},
-  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
-    plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10},padding:10}},
-      tooltip:{backgroundColor:'#0b1622',borderColor:'#0e2540',borderWidth:1,titleColor:'#94a3b8',bodyColor:'#e2e8f0'}}}});
+function renderOverviewCharts(){
+  const topPIC=[...PIC_STATS].sort((a,b)=>(b.tanam24+b.tanam25)-(a.tanam24+a.tanam25)).slice(0,10);
+  if(chartPICInstance) chartPICInstance.destroy();
+  chartPICInstance=new Chart(document.getElementById('chartPIC'),{type:'bar',
+    data:{labels:topPIC.map(d=>d.pic),
+      datasets:[{label:'2024',data:topPIC.map(d=>d.tanam24),backgroundColor:'#3b82f680',borderColor:'#60a5fa',borderWidth:1,borderRadius:4},
+                {label:'2025',data:topPIC.map(d=>d.tanam25),backgroundColor:'#22c55e80',borderColor:'#4ade80',borderWidth:1,borderRadius:4}]},
+    options:{...CF}});
 
-const topK=[...KAMPUNG_DATA].sort((a,b)=>(b.tanam24+b.tanam25)-(a.tanam24+a.tanam25)).slice(0,12);
-new Chart(document.getElementById('chartKampung'),{type:'bar',
-  data:{labels:topK.map(d=>d.kampung.length>14?d.kampung.substring(0,14)+'…':d.kampung),
-    datasets:[{label:'2024',data:topK.map(d=>d.tanam24),backgroundColor:'#38bdf880',borderColor:'#38bdf8',borderWidth:1,borderRadius:3},
-              {label:'2025',data:topK.map(d=>d.tanam25),backgroundColor:'#34d39980',borderColor:'#34d399',borderWidth:1,borderRadius:3}]},
-  options:{...CF,plugins:{...CF.plugins}}});
+  const hanya24 = PETANI_DATA.filter(d=>d.tanam24!=null && d.tanam24>0 && (d.tanam25==null||d.tanam25===0)).length;
+  const keduanya = PETANI_DATA.filter(d=>(d.tanam24||0)>0 && (d.tanam25||0)>0).length;
+  const baru25 = PETANI_DATA.filter(d=>(d.tanam24==null||d.tanam24===0) && d.tanam25!=null && d.tanam25>0).length;
+  const nolTanam = PETANI_DATA.filter(d=>(d.tanam24||0)===0 && (d.tanam25||0)===0).length;
+
+  if(chartPieInstance) chartPieInstance.destroy();
+  chartPieInstance=new Chart(document.getElementById('chartPie'),{type:'doughnut',
+    data:{labels:['Hanya 2024','Keduanya','Baru 2025','Nol Tanam'],
+      datasets:[{data:[hanya24,keduanya,baru25,nolTanam],backgroundColor:['#fbbf2480','#4ade8080','#22d3ee80','#f8717180'],
+        borderColor:['#fbbf24','#4ade80','#22d3ee','#f87171'],borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10},padding:10}},
+        tooltip:{backgroundColor:'#0b1622',borderColor:'#0e2540',borderWidth:1,titleColor:'#94a3b8',bodyColor:'#e2e8f0'}}}});
+
+  const topK=[...KAMPUNG_DATA].sort((a,b)=>(b.tanam24+b.tanam25)-(a.tanam24+a.tanam25)).slice(0,12);
+  if(chartKampungInstance) chartKampungInstance.destroy();
+  chartKampungInstance=new Chart(document.getElementById('chartKampung'),{type:'bar',
+    data:{labels:topK.map(d=>d.kampung.length>14?d.kampung.substring(0,14)+'…':d.kampung),
+      datasets:[{label:'2024',data:topK.map(d=>d.tanam24),backgroundColor:'#38bdf880',borderColor:'#38bdf8',borderWidth:1,borderRadius:3},
+                {label:'2025',data:topK.map(d=>d.tanam25),backgroundColor:'#34d39980',borderColor:'#34d399',borderWidth:1,borderRadius:3}]},
+    options:{...CF}});
+}
 
 // ═══════════════════════════════════════════════════════════
 // TAB 1 — PIC CARDS
@@ -493,7 +577,7 @@ function renderPICCards(){
     const growth=p.tanam24>0?Math.round((p.tanam25-p.tanam24)/p.tanam24*100):null;
     const r24=p.aktif24?Math.round(p.tanam24/p.aktif24):0;
     const r25=p.aktif25?Math.round(p.tanam25/p.aktif25):0;
-    const actPct=Math.min(100,Math.round(p.aktif25/p.petani*100));
+    const actPct=p.petani?Math.min(100,Math.round(p.aktif25/p.petani*100)):0;
     const borderCol=i===0?'#4ade80':i<3?'#60a5fa':'#0e2540';
     return `<div class="pic-card" style="border-left-color:${borderCol}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
@@ -633,19 +717,26 @@ function renderPetaniTable(){
   }).join('');
 }
 
-// Populate filter dropdowns
-(function(){
-  const pics=[...new Set(PETANI.map(d=>d.pic))].sort();
-  const kamps=[...new Set(PETANI.map(d=>d.kampung))].sort();
+// Filter dropdowns — now populated AFTER data loads, not before
+function populateFilterDropdowns(){
+  const pics=[...new Set(PETANI.map(d=>d.pic).filter(Boolean))].sort();
+  const kamps=[...new Set(PETANI.map(d=>d.kampung).filter(Boolean))].sort();
   const picSel=document.getElementById('filterPIC');
   const kSel=document.getElementById('filterKampung');
+  const currentPIC=picSel.value, currentKamp=kSel.value;
+  picSel.innerHTML='<option>Semua PIC</option>';
+  kSel.innerHTML='<option>Semua Kampung</option>';
   pics.forEach(p=>{const o=document.createElement('option');o.textContent=p;picSel.appendChild(o);});
   kamps.forEach(k=>{const o=document.createElement('option');o.textContent=k;kSel.appendChild(o);});
-})();
+  // preserve the user's current filter selection across refreshes, if still valid
+  if(pics.includes(currentPIC)) picSel.value=currentPIC;
+  if(kamps.includes(currentKamp)) kSel.value=currentKamp;
+}
 
 // ═══════════════════════════════════════════════════════════
 // TAB 4 — ANALISIS
 // ═══════════════════════════════════════════════════════════
+let chartStatusInstance=null;
 function renderAnalisis(){
   // Top growers
   const growers=PETANI.filter(d=>d.growth!=null&&d.growth>0).sort((a,b)=>b.growth-a.growth).slice(0,8);
@@ -658,10 +749,16 @@ function renderAnalisis(){
       </div>
     </div>`).join('');
 
-  // Status chart
-  new Chart(document.getElementById('chartStatus'),{type:'doughnut',
+  // Status chart — real data, and destroys the old instance so revisiting the tab doesn't crash
+  const hanya24 = PETANI_DATA.filter(d=>d.tanam24!=null && d.tanam24>0 && (d.tanam25==null||d.tanam25===0)).length;
+  const keduanya = PETANI_DATA.filter(d=>(d.tanam24||0)>0 && (d.tanam25||0)>0).length;
+  const baru25 = PETANI_DATA.filter(d=>(d.tanam24==null||d.tanam24===0) && d.tanam25!=null && d.tanam25>0).length;
+  const nolTanam = PETANI_DATA.filter(d=>(d.tanam24||0)===0 && (d.tanam25||0)===0).length;
+
+  if(chartStatusInstance) chartStatusInstance.destroy();
+  chartStatusInstance=new Chart(document.getElementById('chartStatus'),{type:'doughnut',
     data:{labels:['Hanya 2024','Keduanya','Baru 2025','Nol Tanam'],
-      datasets:[{data:[124,162,634,288],
+      datasets:[{data:[hanya24,keduanya,baru25,nolTanam],
         backgroundColor:['#fbbf2470','#4ade8070','#22d3ee70','#f8717170'],
         borderColor:['#fbbf24','#4ade80','#22d3ee','#f87171'],borderWidth:2}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
@@ -692,13 +789,6 @@ function renderAnalisis(){
       <span class="rank-val" style="color:#a78bfa">${p.lahan.toFixed(1)} <span style="color:var(--muted);font-weight:400;font-size:10px">Ha</span></span>
     </div>`).join('');
 }
-
-// Init
-renderPICCards();
-renderPICBar2();
-renderKampungTable();
-renderKampungBar2();
-renderPetaniTable();
 </script>
 </body>
 </html>
