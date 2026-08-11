@@ -379,7 +379,7 @@
 // ═══════════════════════════════════════════════════════════
 // DATA
 // ═══════════════════════════════════════════════════════════
-const APPS_SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+const APPS_SCRIPT_URL = 'https://script.google.com/a/macros/beraucoalenergy.co.id/s/AKfycbwxYGjQtmUXnINttun3jBnXxuYwRln6zcHuTFJJIfu-1wU15ntBuFN5sXsgnnDvvPgt/exec';
 
 let PIC_STATS = [];
 let KAMPUNG_DATA = [];
@@ -429,9 +429,6 @@ function gradeOf(d){
   if(s>=80) return "A"; if(s>=65) return "B"; if(s>=50) return "C"; if(s>=35) return "D"; return "E";
 }
 const GRADE_COLOR={A:"#4ade80",B:"#86efac",C:"#fbbf24",D:"#fb923c",E:"#f87171"};
-const PETANI=PETANI_DATA.map(d=>({...d,grade:gradeOf(d),
-  growth:(d.tanam25!=null&&d.tanam24!=null&&d.tanam24>0)?Math.round(((d.tanam25-d.tanam24)/d.tanam24)*100):null
-}));
 
 // ═══════════════════════════════════════════════════════════
 // TABS
